@@ -34,7 +34,8 @@ describe('HomeComponent', () => {
     expect(text).not.toContain('Mia');
     expect(text).not.toContain('Thor');
     expect(text).not.toContain('~400');
-    expect(text).toContain('1939');
+    expect(text).not.toContain('1939');
+    expect(text).not.toContain('1949');
     expect(text).toContain('Apoia.se');
     expect(text).not.toContain('PIX');
     expect(text).not.toContain('dindodinda@abpabahia.org.br');

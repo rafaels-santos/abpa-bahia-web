@@ -23,7 +23,7 @@ describe('INSTITUTION_CONFIG', () => {
     ]);
     expect('address' in INSTITUTION_CONFIG.channels).toBe(false);
     expect('visitingNotes' in INSTITUTION_CONFIG.channels).toBe(false);
-    expect(INSTITUTION_CONFIG.facts.length).toBe(3);
+    expect(INSTITUTION_CONFIG.facts.length).toBe(2);
     expect(INSTITUTION_CONFIG.actions).toEqual([]);
     expect(INSTITUTION_CONFIG.events.length).toBe(2);
     expect(INSTITUTION_CONFIG.adoptionAnimals).toEqual([]);

@@ -285,18 +285,6 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
   },
   facts: [
     {
-      id: 'fact-fundacao-1939',
-      title: 'Fundação em 1939 em Salvador',
-      summary: 'Pioneira na proteção e no bem-estar animal na Bahia desde 1939.',
-      verification: {
-        sourceUrl: 'https://www.instagram.com/abpabahia/',
-        publishedAt: null,
-        checkedAt: '2026-11-30',
-        status: 'confirmed',
-        validatedBy: 'CMO',
-      },
-    },
-    {
       id: 'fact-abrigo-sao-francisco',
       title: 'Mantenedora do Abrigo São Francisco de Assis',
       summary:

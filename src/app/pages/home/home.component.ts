@@ -13,9 +13,9 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
           <p class="hero-eyebrow">{{ config.shortName }} • {{ config.region }}</p>
           <h1 id="hero-title">Acolhimento, cuidado e adoção responsável</h1>
           <p class="hero-lead">
-            {{ config.fullName }}, com atuação em Salvador desde 1939 e mantenedora do Abrigo São
-            Francisco de Assis (com endereço preservado e sem visitas espontâneas). Consulte
-            feiras públicas de adoção, apoio contínuo pelo Apoia.se e canais oficiais.
+            {{ config.fullName }}, atuante em Salvador e mantenedora do Abrigo São Francisco de
+            Assis (com endereço preservado e sem visitas espontâneas). Consulte feiras públicas de
+            adoção, apoio contínuo pelo Apoia.se e canais oficiais.
           </p>
           <div class="hero-actions">
             <a routerLink="/adocao" class="btn btn-accent">Quero adotar</a>
