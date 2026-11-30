@@ -157,10 +157,14 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
         list-style: none;
         display: flex;
         flex-direction: column;
-        gap: 0.55rem;
+        gap: 0.125rem;
       }
 
       .footer-list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        min-width: 44px;
         color: var(--text-on-dark-muted);
         text-decoration: underline;
         text-underline-offset: 4px;
@@ -171,7 +175,10 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
       }
 
       .footer-cta {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        min-width: 44px;
         margin-top: 0.85rem;
         font-family: var(--font-heading);
         font-weight: 600;
