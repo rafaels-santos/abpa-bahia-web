@@ -1,24 +1,32 @@
-import { Component, DestroyRef, HostListener, OnInit, inject, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Component, DestroyRef, HostListener, OnDestroy, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
-const MOBILE_BREAKPOINT_PX = 768;
+const MOBILE_BREAKPOINT = 860;
 
 @Component({
   selector: 'app-navbar',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive],
   template: `
     <header class="navbar" [class.scrolled]="isScrolled()">
-      <div class="container nav-container">
-        <a routerLink="/" class="logo" (click)="closeMenu()">
-          <div class="logo-icon" aria-hidden="true">🐾</div>
-          <div class="logo-text">
-            <span class="logo-title">ABPA</span>
-            <span class="logo-subtitle">Bahia</span>
-          </div>
+      <div class="container nav-inner">
+        <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="ABPA Bahia — Página inicial">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <circle cx="9.5" cy="12" r="2.8" fill="currentColor" />
+              <circle cx="16" cy="9.2" r="2.8" fill="currentColor" />
+              <circle cx="22.5" cy="12" r="2.8" fill="currentColor" />
+              <path
+                d="M16 14.8c-4.2 0-7.2 3.1-7.2 6.5 0 2.3 1.7 3.9 3.9 3.9 1.4 0 2.2-.5 3.3-.5s1.9.5 3.3.5c2.2 0 3.9-1.6 3.9-3.9 0-3.4-3-6.5-7.2-6.5Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">ABPA</span>
+            <span class="brand-subtitle">Bahia</span>
+          </span>
         </a>
 
         <nav class="desktop-nav" aria-label="Navegação principal">
@@ -32,46 +40,59 @@ const MOBILE_BREAKPOINT_PX = 768;
                 Início
               </a>
             </li>
-            <li><a routerLink="/sobre" routerLinkActive="active">Quem Somos</a></li>
+            <li><a routerLink="/sobre" routerLinkActive="active">Sobre</a></li>
             <li><a routerLink="/adocao" routerLinkActive="active">Adoção</a></li>
             <li><a routerLink="/contato" routerLinkActive="active">Contato</a></li>
           </ul>
-          <a routerLink="/doacoes" class="btn btn-accent nav-btn">Doe Agora ❤️</a>
+          <a routerLink="/doacoes" routerLinkActive="active-cta" class="btn btn-accent nav-cta">
+            Como Ajudar
+          </a>
         </nav>
 
         <button
           type="button"
           class="mobile-toggle"
-          (click)="toggleMenu()"
           [class.active]="isMenuOpen()"
           [attr.aria-expanded]="isMenuOpen()"
-          aria-controls="mobile-nav"
-          aria-label="Alternar menu de navegação"
+          aria-controls="mobile-menu"
+          [attr.aria-label]="isMenuOpen() ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
+          (click)="toggleMenu()"
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
         </button>
       </div>
-
-      <!-- Mobile Menu -->
-      <div
-        id="mobile-nav"
-        class="mobile-nav"
-        [class.open]="isMenuOpen()"
-        [attr.inert]="!isMenuOpen() ? '' : null"
-      >
-        <ul class="mobile-links">
-          <li><a routerLink="/" (click)="closeMenu()">Início</a></li>
-          <li><a routerLink="/sobre" (click)="closeMenu()">Quem Somos</a></li>
-          <li><a routerLink="/adocao" (click)="closeMenu()">Adoção</a></li>
-          <li>
-            <a routerLink="/doacoes" (click)="closeMenu()" class="mobile-donate">Doe Agora ❤️</a>
-          </li>
-          <li><a routerLink="/contato" (click)="closeMenu()">Contato</a></li>
-        </ul>
-      </div>
     </header>
+
+    <nav
+      id="mobile-menu"
+      class="mobile-nav"
+      [class.open]="isMenuOpen()"
+      [attr.inert]="isMenuOpen() ? null : ''"
+      aria-label="Navegação móvel"
+    >
+      <ul class="mobile-links">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+          >
+            Início
+          </a>
+        </li>
+        <li><a routerLink="/sobre" routerLinkActive="active" (click)="closeMenu()">Sobre</a></li>
+        <li><a routerLink="/adocao" routerLinkActive="active" (click)="closeMenu()">Adoção</a></li>
+        <li>
+          <a routerLink="/doacoes" routerLinkActive="active" (click)="closeMenu()" class="mobile-cta">
+            Como Ajudar e Doações
+          </a>
+        </li>
+        <li><a routerLink="/contato" routerLinkActive="active" (click)="closeMenu()">Contato</a></li>
+      </ul>
+    </nav>
   `,
   styles: [
     `
@@ -80,154 +101,137 @@ const MOBILE_BREAKPOINT_PX = 768;
         top: 0;
         left: 0;
         width: 100%;
-        background: transparent;
-        padding: 1.5rem 0;
+        height: var(--navbar-height);
+        display: flex;
+        align-items: center;
+        background: rgba(250, 248, 244, 0.96);
+        border-bottom: 1px solid var(--border-subtle);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         z-index: 1000;
-        transition: all var(--transition-normal);
+        transition: box-shadow var(--transition-fast), background-color var(--transition-fast);
       }
 
       .navbar.scrolled {
-        background: rgba(255, 255, 255, 0.92);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
+        background: rgba(255, 255, 255, 0.98);
         box-shadow: var(--shadow-sm);
-        padding: 1rem 0;
       }
 
-      .nav-container {
+      .nav-inner {
         display: flex;
+        align-items: center;
         justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .brand {
+        display: inline-flex;
         align-items: center;
+        gap: 0.65rem;
+        color: var(--text-primary);
       }
 
-      .logo {
-        display: flex;
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
+        justify-content: center;
       }
 
-      .logo-icon {
-        font-size: 2.5rem;
-        color: var(--text-light);
-      }
-
-      .navbar.scrolled .logo-icon {
-        color: var(--primary-color);
-      }
-
-      .logo-text {
+      .brand-text {
         display: flex;
         flex-direction: column;
-        line-height: 1;
+        line-height: 1.05;
       }
 
-      .logo-title {
+      .brand-title {
         font-family: var(--font-heading);
         font-weight: 800;
-        font-size: 1.5rem;
-        color: var(--text-light);
-        transition: color var(--transition-fast);
+        font-size: 1.25rem;
+        color: var(--surface-dark);
       }
 
-      .navbar.scrolled .logo-title {
-        color: var(--primary-dark);
-      }
-
-      .logo-subtitle {
-        font-family: var(--font-body);
-        font-size: 0.9rem;
-        color: var(--secondary-light);
+      .brand-subtitle {
+        font-family: var(--font-heading);
+        font-size: 0.72rem;
         font-weight: 700;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
-        letter-spacing: 1px;
-        transition: color var(--transition-fast);
-      }
-
-      .navbar.scrolled .logo-subtitle {
-        color: var(--secondary-color);
+        color: var(--brand-accent);
       }
 
       .desktop-nav {
         display: flex;
         align-items: center;
-        gap: 2rem;
+        gap: 1.75rem;
       }
 
       .nav-links {
         display: flex;
+        align-items: center;
         list-style: none;
-        gap: 1.5rem;
+        gap: 0.4rem;
       }
 
       .nav-links a {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 0.85rem;
+        border-radius: var(--radius-full);
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
         font-weight: 600;
-        color: var(--text-light);
-        position: relative;
-        padding: 0.5rem 0;
+        color: var(--text-primary);
       }
 
-      .navbar.scrolled .nav-links a {
-        color: var(--text-main);
-      }
-
-      .nav-links a::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 0;
-        height: 3px;
-        background: var(--secondary-light);
-        border-radius: 2px;
-        transition: width var(--transition-normal);
-      }
-
-      .navbar.scrolled .nav-links a::after {
-        background: var(--secondary-color);
-      }
-
-      .nav-links a:hover::after,
-      .nav-links a.active::after {
-        width: 100%;
+      .nav-links a:hover {
+        background: var(--surface-tint);
+        color: var(--brand-primary);
       }
 
       .nav-links a.active {
-        color: var(--secondary-light);
+        background: var(--surface-tint);
+        color: var(--brand-primary);
       }
 
-      .navbar.scrolled .nav-links a.active {
-        color: var(--primary-color);
+      .nav-cta {
+        padding: 0.6rem 1.25rem;
+        font-size: 0.92rem;
       }
 
-      /* Mobile Toggle */
+      .nav-cta.active-cta {
+        box-shadow: 0 0 0 3px rgba(184, 74, 20, 0.25);
+      }
+
       .mobile-toggle {
         display: none;
         flex-direction: column;
-        justify-content: space-between;
-        width: 30px;
-        height: 21px;
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        z-index: 1001;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-card);
+        z-index: 1002;
       }
 
       .mobile-toggle span {
         display: block;
-        width: 100%;
-        height: 3px;
-        background-color: var(--text-light);
-        border-radius: 3px;
-        transition: all 0.3s ease;
-      }
-
-      .navbar.scrolled .mobile-toggle span,
-      .mobile-toggle.active span {
-        background-color: var(--primary-dark);
+        width: 22px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--surface-dark);
+        transition: transform var(--transition-fast), opacity var(--transition-fast);
       }
 
       .mobile-toggle.active span:nth-child(1) {
-        transform: translateY(9px) rotate(45deg);
+        transform: translateY(7.5px) rotate(45deg);
       }
 
       .mobile-toggle.active span:nth-child(2) {
@@ -235,69 +239,73 @@ const MOBILE_BREAKPOINT_PX = 768;
       }
 
       .mobile-toggle.active span:nth-child(3) {
-        transform: translateY(-9px) rotate(-45deg);
+        transform: translateY(-7.5px) rotate(-45deg);
       }
 
-      /* Mobile Nav */
       .mobile-nav {
+        display: none;
         position: fixed;
-        top: 0;
+        top: var(--navbar-height);
         left: 0;
         width: 100%;
-        height: 100vh;
-        background: var(--bg-color);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        transform: translateY(-100%);
-        visibility: hidden;
-        transition:
-          transform 0.4s cubic-bezier(0.77, 0, 0.175, 1),
-          visibility 0.4s ease;
+        height: calc(100vh - var(--navbar-height));
+        background: var(--surface-canvas);
+        border-top: 1px solid var(--border-subtle);
+        padding: 2rem 1.5rem;
         z-index: 999;
+        overflow-y: auto;
       }
 
       .mobile-nav.open {
-        transform: translateY(0);
-        visibility: visible;
+        display: block;
       }
 
       .mobile-links {
         list-style: none;
-        text-align: center;
         display: flex;
         flex-direction: column;
-        gap: 2rem;
+        gap: 0.75rem;
+        max-width: 420px;
+        margin: 0 auto;
       }
 
       .mobile-links a {
+        display: block;
+        padding: 0.95rem 1.2rem;
+        border-radius: var(--radius-md);
         font-family: var(--font-heading);
-        font-size: 1.5rem;
+        font-size: 1.125rem;
         font-weight: 700;
-        color: var(--primary-dark);
+        color: var(--text-primary);
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
       }
 
-      .mobile-donate {
-        color: var(--accent-color) !important;
+      .mobile-links a.active {
+        border-color: var(--brand-primary);
+        background: var(--surface-tint);
+        color: var(--brand-primary);
       }
 
-      @media (max-width: 768px) {
+      .mobile-links a.mobile-cta {
+        background: var(--brand-accent);
+        border-color: var(--brand-accent);
+        color: var(--text-on-dark);
+        text-align: center;
+      }
+
+      @media (max-width: 860px) {
         .desktop-nav {
           display: none;
         }
         .mobile-toggle {
-          display: flex;
-        }
-        .navbar {
-          padding: 1rem 0;
+          display: inline-flex;
         }
       }
     `,
   ],
 })
-export class NavbarComponent implements OnInit {
-  private readonly document = inject(DOCUMENT);
+export class NavbarComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -307,40 +315,30 @@ export class NavbarComponent implements OnInit {
   constructor() {
     this.router.events
       .pipe(
-        filter((event): event is NavigationStart => event instanceof NavigationStart),
-        takeUntilDestroyed(this.destroyRef),
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
-        if (this.isMenuOpen()) {
-          this.closeMenu();
-        }
+        this.closeMenu();
       });
-
-    this.destroyRef.onDestroy(() => {
-      this.unlockBodyScroll();
-    });
-  }
-
-  ngOnInit(): void {
-    this.onWindowScroll();
   }
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
-    const scrolled = window.scrollY > 50;
-    if (scrolled !== this.isScrolled()) {
+    const scrolled = window.scrollY > 16;
+    if (this.isScrolled() !== scrolled) {
       this.isScrolled.set(scrolled);
     }
   }
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (this.isMenuOpen() && window.innerWidth > MOBILE_BREAKPOINT_PX) {
+    if (window.innerWidth > MOBILE_BREAKPOINT && this.isMenuOpen()) {
       this.closeMenu();
     }
   }
 
-  @HostListener('window:keydown.escape')
+  @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     if (this.isMenuOpen()) {
       this.closeMenu();
@@ -348,21 +346,27 @@ export class NavbarComponent implements OnInit {
   }
 
   toggleMenu(): void {
-    const nextOpen = !this.isMenuOpen();
-    this.isMenuOpen.set(nextOpen);
-    if (nextOpen) {
-      this.document.body.style.overflow = 'hidden';
-    } else {
-      this.unlockBodyScroll();
-    }
+    const nextState = !this.isMenuOpen();
+    this.isMenuOpen.set(nextState);
+    this.syncBodyScroll(nextState);
   }
 
   closeMenu(): void {
-    this.isMenuOpen.set(false);
-    this.unlockBodyScroll();
+    if (this.isMenuOpen()) {
+      this.isMenuOpen.set(false);
+    }
+    this.syncBodyScroll(false);
   }
 
-  private unlockBodyScroll(): void {
-    this.document.body.style.removeProperty('overflow');
+  ngOnDestroy(): void {
+    this.syncBodyScroll(false);
+  }
+
+  private syncBodyScroll(lock: boolean): void {
+    if (lock) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.removeProperty('overflow');
+    }
   }
 }

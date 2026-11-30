@@ -1,344 +1,491 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../components/page-header/page-header.component';
+import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
+import { AnimalSpecies, INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 
-interface Pet {
-  id: number;
-  name: string;
-  type: 'Cão' | 'Gato';
-  gender: 'Macho' | 'Fêmea';
-  age: string;
-  size: string;
-  description: string;
-  imageUrl: string;
+type SpeciesFilter = 'Todos' | AnimalSpecies;
+
+interface ChecklistItem {
+  id: string;
+  label: string;
+  detail: string;
 }
 
 @Component({
   selector: 'app-adoption',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink, PageHeaderComponent, StatusNoticeComponent],
   template: `
-    <!-- Page Header -->
-    <div class="page-header">
+    <app-page-header
+      eyebrow="Adoção responsável"
+      title="Orientações gerais para adotar com consciência"
+      subtitle="Referências práticas de guarda responsável e situação atual do catálogo neste site."
+    />
+
+    <section class="section" aria-labelledby="steps-title">
       <div class="container">
-        <h1 class="animate-fade-in">Adoção Responsável</h1>
-        <p class="subtitle animate-fade-in">Encontre seu novo melhor amigo e mude uma vida para sempre</p>
+        <div class="section-heading">
+          <span class="eyebrow">Guia geral</span>
+          <h2 id="steps-title">O que considerar antes de adotar</h2>
+          <p>
+            Os pontos abaixo são orientações gerais de guarda responsável — não representam etapas,
+            critérios ou documentos oficiais da ABPA Bahia, que dependem de confirmação
+            institucional.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="card step-card">
+            <span class="step-index" aria-hidden="true">1</span>
+            <h3>Segurança do ambiente</h3>
+            <p>
+              Avalie proteções como telas em janelas para gatos, portões fechados para cães e espaço
+              adequado com abrigo de sol e chuva.
+            </p>
+          </li>
+          <li class="card step-card">
+            <span class="step-index" aria-hidden="true">2</span>
+            <h3>Rotina e convivência</h3>
+            <p>
+              Considere o tempo diário disponível, a concordância de todos os moradores e a
+              convivência com crianças ou outros animais.
+            </p>
+          </li>
+          <li class="card step-card">
+            <span class="step-index" aria-hidden="true">3</span>
+            <h3>Cuidados contínuos</h3>
+            <p>
+              Planeje alimentação adequada, prevenção de doenças e acompanhamento veterinário ao
+              longo de toda a vida do animal.
+            </p>
+          </li>
+          <li class="card step-card">
+            <span class="step-index" aria-hidden="true">4</span>
+            <h3>Tempo de adaptação</h3>
+            <p>
+              A chegada a um novo lar costuma exigir paciência, rotina previsível e atenção ao ritmo
+              de cada animal.
+            </p>
+          </li>
+        </ol>
       </div>
-    </div>
+    </section>
 
-    <section class="section bg-light">
+    <section class="section section-muted" aria-labelledby="catalog-title">
       <div class="container">
-        <!-- Adoption Process -->
-        <div class="process-wrapper glass-panel">
-          <h2 class="text-center" style="margin-bottom: 2rem;">Como funciona a adoção?</h2>
-          <div class="process-steps">
-            <div class="step">
-              <div class="step-number">1</div>
-              <h3>Escolha</h3>
-              <p>Conheça os animais disponíveis no site ou visite o abrigo.</p>
-            </div>
-            <div class="step-line"></div>
-            <div class="step">
-              <div class="step-number">2</div>
-              <h3>Entrevista</h3>
-              <p>Preencha o formulário e passe por uma breve entrevista com nossa equipe.</p>
-            </div>
-            <div class="step-line"></div>
-            <div class="step">
-              <div class="step-number">3</div>
-              <h3>Adoção</h3>
-              <p>Assine o termo de responsabilidade e leve muito amor para casa!</p>
-            </div>
-          </div>
+        <div class="section-heading">
+          <span class="eyebrow">Disponibilidade</span>
+          <h2 id="catalog-title">Animais para adoção</h2>
         </div>
 
-        <!-- Filters (Visual only for mockup) -->
-        <div class="filters-container">
-          <button class="filter-btn active">Todos</button>
-          <button class="filter-btn">Cães</button>
-          <button class="filter-btn">Gatos</button>
-        </div>
-
-        <!-- Pets Grid -->
-        <div class="adoption-grid">
-          <div *ngFor="let pet of pets" class="pet-card">
-            <div class="pet-image">
-              <img [src]="pet.imageUrl" [alt]="pet.name">
-              <span class="pet-badge" [class.cat]="pet.type === 'Gato'">{{ pet.type }}</span>
-            </div>
-            <div class="pet-info">
-              <h3>{{ pet.name }}</h3>
-              <p class="pet-desc">{{ pet.gender }}, {{ pet.age }}, Porte {{ pet.size }}</p>
-              <p class="pet-bio">{{ pet.description }}</p>
-              <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" (click)="openForm(pet)">
-                Quero Adotar
+        @if (animals.length > 0) {
+          <div class="filters" role="group" aria-label="Filtrar animais por espécie">
+            @for (option of filterOptions; track option) {
+              <button
+                type="button"
+                class="filter-btn"
+                [class.active]="selectedFilter() === option"
+                [attr.aria-pressed]="selectedFilter() === option"
+                (click)="setFilter(option)"
+              >
+                {{ option }}
               </button>
+            }
+          </div>
+
+          <p class="catalog-count" aria-live="polite">
+            Exibindo {{ filteredAnimals().length }}
+            {{ filteredAnimals().length === 1 ? 'animal verificado' : 'animais verificados' }}.
+          </p>
+
+          @if (filteredAnimals().length > 0) {
+            <div class="grid-3">
+              @for (animal of filteredAnimals(); track animal.id) {
+                <article class="card animal-card">
+                  <div class="animal-media">
+                    <img [src]="animal.imageUrl" [alt]="animal.imageAlt" loading="lazy" />
+                    <span class="species-badge" [class.cat]="animal.species === 'Gato'">
+                      {{ animal.species }}
+                    </span>
+                  </div>
+                  <div class="animal-body">
+                    <h3>{{ animal.name }}</h3>
+                    <p class="animal-meta">
+                      {{ animal.sex }} • {{ animal.ageStage }} • Porte {{ animal.size }}
+                    </p>
+                    <p class="animal-summary">{{ animal.summary }}</p>
+                    <a routerLink="/contato" class="btn btn-primary animal-action">
+                      Consultar contato sobre {{ animal.name }}
+                    </a>
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="empty-filter">
+              Nenhum animal desta categoria está publicado no momento.
+            </p>
+          }
+        } @else {
+          <app-status-notice
+            title="Nenhum perfil publicado neste site"
+            message="Atualmente não há animais cadastrados nesta página. Perfis ilustrativos anteriores foram removidos porque animais só podem ser divulgados aqui com fotos, informações e autorização confirmadas pela instituição."
+          >
+            <div class="empty-actions">
+              <a routerLink="/contato" class="btn btn-primary">Ver status dos canais de contato</a>
+              <a routerLink="/doacoes" class="btn btn-outline">Ver orientações sobre doações</a>
+            </div>
+          </app-status-notice>
+        }
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="checklist-title">
+      <div class="container">
+        <div class="checklist-layout">
+          <div class="section-heading">
+            <span class="eyebrow">Autoavaliação local</span>
+            <h2 id="checklist-title">Checklist geral de preparo para adoção</h2>
+            <p>
+              Use este guia prático para refletir antes de adotar. Trata-se de uma ferramenta geral
+              de apoio: as marcações ficam apenas no seu navegador e não são enviadas para nenhum
+              servidor.
+            </p>
+            <div class="checklist-progress card" aria-live="polite">
+              <p class="progress-count">
+                {{ checkedCount() }} de {{ checklistItems.length }} itens marcados
+              </p>
+              <p class="progress-message">{{ readinessFeedback() }}</p>
+              @if (checkedCount() > 0) {
+                <button type="button" class="btn-reset" (click)="resetChecklist()">
+                  Limpar marcações
+                </button>
+              }
             </div>
           </div>
+
+          <ul class="checklist">
+            @for (item of checklistItems; track item.id) {
+              <li class="card checklist-item">
+                <label class="checklist-label">
+                  <input
+                    type="checkbox"
+                    [checked]="isChecked(item.id)"
+                    (change)="toggleChecklistItem(item.id)"
+                  />
+                  <span>
+                    <strong>{{ item.label }}</strong>
+                    <small>{{ item.detail }}</small>
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
         </div>
       </div>
     </section>
   `,
-  styles: [`
-    .page-header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-      padding: 120px 0 60px;
-      text-align: center;
-      color: var(--text-light);
-    }
-    
-    .page-header h1 {
-      color: var(--text-light);
-      font-size: 3.5rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .bg-light {
-      background-color: #F0F4F1;
-    }
+  styles: [
+    `
+      .steps-grid {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
 
-    .process-wrapper {
-      background: white;
-      padding: 3rem;
-      border-radius: var(--radius-lg);
-      margin-bottom: 4rem;
-      margin-top: -80px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .process-steps {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      text-align: center;
-    }
-
-    .step {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .step-number {
-      width: 60px;
-      height: 60px;
-      background: var(--secondary-color);
-      color: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      font-family: var(--font-heading);
-      margin-bottom: 1rem;
-      box-shadow: 0 4px 10px rgba(255, 143, 0, 0.3);
-    }
-
-    .step h3 {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .step p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      max-width: 250px;
-    }
-
-    .step-line {
-      flex: 1;
-      height: 2px;
-      background: var(--secondary-color);
-      opacity: 0.3;
-      margin-top: 30px;
-    }
-
-    .filters-container {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 3rem;
-    }
-
-    .filter-btn {
-      padding: 0.5rem 1.5rem;
-      border-radius: var(--radius-full);
-      border: 2px solid var(--primary-color);
-      background: transparent;
-      color: var(--primary-color);
-      font-weight: 600;
-      transition: all var(--transition-fast);
-    }
-
-    .filter-btn:hover, .filter-btn.active {
-      background: var(--primary-color);
-      color: white;
-    }
-
-    /* Adoption Grid (reused styles) */
-    .adoption-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 2.5rem;
-    }
-
-    .pet-card {
-      background: #ffffff;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-md);
-      transition: all var(--transition-normal);
-      border: 1px solid rgba(0,0,0,0.05);
-    }
-
-    .pet-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .pet-image {
-      position: relative;
-      height: 250px;
-      overflow: hidden;
-      background: var(--primary-light);
-    }
-
-    .pet-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-
-    .pet-card:hover .pet-image img {
-      transform: scale(1.08);
-    }
-
-    .pet-badge {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: var(--primary-color);
-      color: white;
-      padding: 0.3rem 0.8rem;
-      border-radius: var(--radius-full);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-
-    .pet-badge.cat {
-      background: var(--secondary-color);
-    }
-
-    .pet-info {
-      padding: 1.5rem;
-    }
-
-    .pet-info h3 {
-      font-size: 1.5rem;
-      margin-bottom: 0.3rem;
-      color: var(--primary-dark);
-    }
-
-    .pet-desc {
-      color: var(--secondary-color);
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .pet-bio {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    @media (max-width: 768px) {
-      .process-steps {
+      .step-card {
+        display: flex;
         flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .step-index {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+        font-family: var(--font-heading);
+        font-weight: 800;
+        display: inline-flex;
         align-items: center;
-        gap: 2rem;
+        justify-content: center;
       }
-      .step-line {
-        display: none;
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
       }
-    }
-  `]
+
+      .filter-btn {
+        min-height: 44px;
+        padding: 0.55rem 1.25rem;
+        border-radius: var(--radius-full);
+        border: 2px solid var(--brand-primary);
+        background: var(--surface-card);
+        color: var(--brand-primary);
+        font-weight: 600;
+      }
+
+      .filter-btn.active,
+      .filter-btn:hover {
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+      }
+
+      .catalog-count {
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+      }
+
+      .animal-card {
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .animal-media {
+        position: relative;
+        height: 220px;
+        background: var(--surface-muted);
+      }
+
+      .animal-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .species-badge {
+        position: absolute;
+        top: 0.85rem;
+        right: 0.85rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-full);
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+        font-family: var(--font-heading);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .species-badge.cat {
+        background: var(--brand-accent);
+      }
+
+      .animal-body {
+        padding: 1.4rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        flex: 1;
+      }
+
+      .animal-meta {
+        font-family: var(--font-heading);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--brand-accent);
+      }
+
+      .animal-summary {
+        flex: 1;
+      }
+
+      .animal-action {
+        margin-top: 0.75rem;
+        width: 100%;
+      }
+
+      .empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        margin-top: 1.1rem;
+      }
+
+      .empty-filter {
+        padding: 1.5rem;
+        background: var(--surface-card);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .checklist-layout {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 2.25rem;
+        align-items: start;
+      }
+
+      .checklist-progress {
+        margin-top: 1.5rem;
+        background: var(--surface-tint);
+        border-color: var(--border-strong);
+      }
+
+      .progress-count {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        color: var(--brand-primary);
+        margin-bottom: 0.35rem;
+      }
+
+      .progress-message {
+        color: var(--text-primary);
+        font-size: 0.95rem;
+      }
+
+      .btn-reset {
+        margin-top: 0.85rem;
+        background: transparent;
+        border: none;
+        color: var(--brand-primary);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding: 0.25rem 0;
+      }
+
+      .checklist {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .checklist-item {
+        padding: 1.15rem 1.25rem;
+      }
+
+      .checklist-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.9rem;
+        cursor: pointer;
+      }
+
+      .checklist-label input {
+        width: 20px;
+        height: 20px;
+        margin-top: 3px;
+        accent-color: var(--brand-primary);
+        flex-shrink: 0;
+      }
+
+      .checklist-label strong {
+        display: block;
+        color: var(--text-primary);
+        font-family: var(--font-heading);
+        font-size: 0.98rem;
+        margin-bottom: 0.2rem;
+      }
+
+      .checklist-label small {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 960px) {
+        .steps-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .checklist-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .steps-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    `,
+  ],
 })
-export class AdoptionComponent implements OnInit {
-  pets: Pet[] = [
-    {
-      id: 1,
-      name: 'Caramelo',
-      type: 'Cão',
-      gender: 'Macho',
-      age: 'Jovem',
-      size: 'Médio',
-      description: 'Muito brincalhão e dócil. Adora correr e brincar com bolinhas. Perfeito para famílias com crianças.',
-      imageUrl: '/assets/images/dog1.png'
-    },
-    {
-      id: 2,
-      name: 'Mia',
-      type: 'Gato',
-      gender: 'Fêmea',
-      age: 'Adulta',
-      size: 'Pequeno',
-      description: 'Calma e carinhosa. Procura um lar tranquilo para dormir no sofá e receber cafuné o dia todo.',
-      imageUrl: '/assets/images/cat1.png'
-    },
-    {
-      id: 3,
-      name: 'Thor',
-      type: 'Cão',
-      gender: 'Macho',
-      age: 'Adulto',
-      size: 'Grande',
-      description: 'Protetor e leal. Excelente companhia para famílias com quintal espaçoso.',
-      imageUrl: '/assets/images/dog1.png'
-    },
-    {
-      id: 4,
-      name: 'Luna',
-      type: 'Gato',
-      gender: 'Fêmea',
-      age: 'Filhote',
-      size: 'Pequeno',
-      description: 'Cheia de energia, curiosa e muito sapeca. Pronta para alegrar qualquer ambiente.',
-      imageUrl: '/assets/images/cat1.png'
-    },
-    {
-      id: 5,
-      name: 'Bidu',
-      type: 'Cão',
-      gender: 'Macho',
-      age: 'Idoso',
-      size: 'Pequeno',
-      description: 'Um senhorzinho muito tranquilo. Só quer uma caminha macia e um pouco de paz.',
-      imageUrl: '/assets/images/dog1.png'
-    },
-    {
-      id: 6,
-      name: 'Nina',
-      type: 'Cão',
-      gender: 'Fêmea',
-      age: 'Jovem',
-      size: 'Médio',
-      description: 'Tímida no início, mas extremamente amorosa quando ganha confiança.',
-      imageUrl: '/assets/images/dog1.png'
+export class AdoptionComponent {
+  private readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+
+  readonly animals = this.config.adoptionAnimals;
+  readonly filterOptions: readonly SpeciesFilter[] = ['Todos', 'Cão', 'Gato'];
+  readonly selectedFilter = signal<SpeciesFilter>('Todos');
+
+  readonly filteredAnimals = computed(() => {
+    const active = this.selectedFilter();
+    if (active === 'Todos') {
+      return this.animals;
     }
+    return this.animals.filter((animal) => animal.species === active);
+  });
+
+  readonly checklistItems: readonly ChecklistItem[] = [
+    {
+      id: 'ambiente',
+      label: 'Ambiente seguro para o animal',
+      detail: 'Janelas teladas para gatos, portões fechados para cães e espaço protegido de sol e chuva.',
+    },
+    {
+      id: 'familia',
+      label: 'Todos na residência estão de acordo',
+      detail: 'A convivência saudável depende do consentimento e da participação de quem mora na casa.',
+    },
+    {
+      id: 'tempo',
+      label: 'Tempo disponível na rotina',
+      detail: 'Espaço diário para alimentação, passeios, higiene, brincadeiras e atenção afetiva.',
+    },
+    {
+      id: 'custos',
+      label: 'Planejamento para alimentação e saúde',
+      detail: 'Previsão de gastos com ração de qualidade, vacinas, vermífugos e consultas veterinárias.',
+    },
+    {
+      id: 'compromisso',
+      label: 'Compromisso de longo prazo',
+      detail: 'Cães e gatos podem viver mais de 15 anos e precisam de cuidados em todas as fases da vida.',
+    },
   ];
 
-  constructor() { }
+  private readonly checkedIds = signal<ReadonlySet<string>>(new Set());
 
-  ngOnInit(): void {
-    window.scrollTo(0, 0);
+  readonly checkedCount = computed(() => this.checkedIds().size);
+
+  readonly readinessFeedback = computed(() => {
+    const count = this.checkedCount();
+    if (count === 0) {
+      return 'Marque os pontos que já fazem parte da sua realidade para avaliar o preparo.';
+    }
+    if (count < this.checklistItems.length) {
+      return 'Bom avanço. Vale revisar os itens ainda desmarcados antes de decidir pela adoção.';
+    }
+    return 'Todos os pontos deste guia geral foram marcados — uma boa base de reflexão antes de adotar.';
+  });
+
+  setFilter(option: SpeciesFilter): void {
+    this.selectedFilter.set(option);
   }
 
-  openForm(pet: Pet) {
-    alert(`Obrigado pelo interesse no ${pet.name}! Em um sistema real, isso abriria um formulário de adoção ou redirecionaria para o WhatsApp.`);
+  isChecked(id: string): boolean {
+    return this.checkedIds().has(id);
+  }
+
+  toggleChecklistItem(id: string): void {
+    const next = new Set(this.checkedIds());
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    this.checkedIds.set(next);
+  }
+
+  resetChecklist(): void {
+    this.checkedIds.set(new Set());
   }
 }

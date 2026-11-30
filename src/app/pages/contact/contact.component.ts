@@ -1,296 +1,298 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../components/page-header/page-header.component';
+import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
+import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
+
+type ContactTopicId = 'adocao' | 'doacoes' | 'voluntariado' | 'geral';
+
+interface ContactTopicGuide {
+  id: ContactTopicId;
+  label: string;
+  heading: string;
+  intro: string;
+  tips: readonly string[];
+}
 
 @Component({
   selector: 'app-contact',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink, PageHeaderComponent, StatusNoticeComponent],
   template: `
-    <!-- Page Header -->
-    <div class="page-header">
+    <app-page-header
+      eyebrow="Canais e orientações"
+      title="Contato"
+      subtitle="Situação atual dos canais institucionais neste site e sugestões gerais do que organizar antes de um contato."
+    />
+
+    <section class="section" aria-labelledby="channels-title">
       <div class="container">
-        <h1 class="animate-fade-in">Fale Conosco</h1>
-        <p class="subtitle animate-fade-in">Estamos aqui para responder suas dúvidas sobre adoção, doações ou voluntariado.</p>
-      </div>
-    </div>
-
-    <section class="section">
-      <div class="container">
-        <div class="contact-grid">
-          <!-- Contact Info -->
-          <div class="contact-info">
-            <h2>Informações de Contato</h2>
-            <p style="margin-bottom: 2rem; color: var(--text-muted);">
-              Sinta-se à vontade para nos visitar ou entrar em contato através dos canais abaixo.
-            </p>
-            
-            <div class="info-card glass-panel">
-              <div class="info-icon">📍</div>
-              <div class="info-text">
-                <h3>Endereço</h3>
-                <p>Rua Marques de Olinda, 160</p>
-                <p>Paripe, Salvador - BA</p>
-              </div>
-            </div>
-            
-            <div class="info-card glass-panel">
-              <div class="info-icon">📞</div>
-              <div class="info-text">
-                <h3>Telefone</h3>
-                <p>(71) 3346-6321</p>
-              </div>
-            </div>
-            
-            <div class="info-card glass-panel">
-              <div class="info-icon">✉️</div>
-              <div class="info-text">
-                <h3>E-mail</h3>
-                <p>contato&#64;abpabahia.org.br</p>
-              </div>
-            </div>
-
-            <div class="social-contact">
-              <h3>Redes Sociais</h3>
-              <div class="social-links">
-                <a href="https://www.instagram.com/abpabahia/" target="_blank" class="social-btn instagram">Instagram</a>
-                <a href="https://www.facebook.com/ABPA.ba/" target="_blank" class="social-btn facebook">Facebook</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Contact Form -->
-          <div class="contact-form-container glass-panel">
-            <h2>Envie uma Mensagem</h2>
-            <form class="contact-form" (submit)="onSubmit($event)">
-              <div class="form-group">
-                <label for="name">Nome Completo</label>
-                <input type="text" id="name" name="name" required placeholder="Seu nome">
-              </div>
-              
-              <div class="form-group">
-                <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" required placeholder="seu@email.com">
-              </div>
-              
-              <div class="form-group">
-                <label for="subject">Assunto</label>
-                <select id="subject" name="subject" required>
-                  <option value="" disabled selected>Selecione um assunto</option>
-                  <option value="adoption">Dúvida sobre Adoção</option>
-                  <option value="donation">Doações</option>
-                  <option value="volunteer">Voluntariado</option>
-                  <option value="other">Outros</option>
-                </select>
-              </div>
-              
-              <div class="form-group">
-                <label for="message">Mensagem</label>
-                <textarea id="message" name="message" rows="5" required placeholder="Como podemos ajudar?"></textarea>
-              </div>
-              
-              <button type="submit" class="btn btn-primary" style="width: 100%;">Enviar Mensagem</button>
-            </form>
-          </div>
+        <div class="section-heading">
+          <span class="eyebrow">Canais institucionais</span>
+          <h2 id="channels-title">Status dos canais de contato</h2>
+          <p>
+            Este site exibe meios de contato e orientações de visitação somente quando há
+            confirmação institucional verificável. Não há formulário com envio automático para
+            servidor nem mapa ilustrativo.
+          </p>
         </div>
+
+        @if (hasVerifiedChannels) {
+          <div class="grid-3">
+            @if (config.channels.email) {
+              <article class="card channel-card">
+                <h3>E-mail</h3>
+                <a [href]="'mailto:' + config.channels.email" class="text-link">
+                  {{ config.channels.email }}
+                </a>
+              </article>
+            }
+
+            @if (config.channels.phoneDisplay && config.channels.phoneHref) {
+              <article class="card channel-card">
+                <h3>Telefone</h3>
+                <a [href]="config.channels.phoneHref" class="text-link">
+                  {{ config.channels.phoneDisplay }}
+                </a>
+              </article>
+            }
+
+            @if (config.channels.whatsappDisplay && config.channels.whatsappUrl) {
+              <article class="card channel-card">
+                <h3>WhatsApp</h3>
+                <a
+                  [href]="config.channels.whatsappUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  {{ config.channels.whatsappDisplay }}
+                </a>
+              </article>
+            }
+
+            @if (config.channels.address) {
+              <article class="card channel-card">
+                <h3>Localização e visitas</h3>
+                <p>{{ config.channels.address }}</p>
+                @if (config.channels.visitingNotes) {
+                  <p class="visiting-note">{{ config.channels.visitingNotes }}</p>
+                }
+              </article>
+            }
+
+            @if (config.channels.socialLinks.length > 0) {
+              <article class="card channel-card">
+                <h3>Redes sociais oficiais</h3>
+                <ul class="social-list">
+                  @for (social of config.channels.socialLinks; track social.url) {
+                    <li>
+                      <a
+                        [href]="social.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-link"
+                      >
+                        {{ social.label }}{{ social.handle ? ' (' + social.handle + ')' : '' }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+        } @else {
+          <app-status-notice
+            title="Canais oficiais ainda não publicados neste site"
+            message="Referência regional: Salvador – BA. Para evitar direcionamento incorreto ou falsa expectativa de resposta, removemos o formulário simulado, o mapa ilustrativo e os contatos sem confirmação institucional verificada."
+          >
+            <div class="status-links">
+              <a routerLink="/adocao" class="text-link">Ver guia geral de adoção</a>
+              <a routerLink="/doacoes" class="text-link">Ver orientações sobre doações</a>
+            </div>
+          </app-status-notice>
+        }
       </div>
     </section>
 
-    <!-- Map Section -->
-    <section class="map-section">
-      <!-- Simulated map for the mockup -->
-      <div class="map-placeholder">
-        <div class="map-content">
-          <div style="font-size: 3rem; margin-bottom: 1rem;">🗺️</div>
-          <h3>Abrigo São Francisco de Assis</h3>
-          <p>Rua Marques de Olinda, 160, Paripe, Salvador - BA</p>
-          <button class="btn btn-primary" style="margin-top: 1rem;">Abrir no Google Maps</button>
+    <section class="section section-muted" aria-labelledby="prep-title">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Guia geral de preparação</span>
+          <h2 id="prep-title">Informações úteis para organizar antes de um contato</h2>
+          <p>
+            Sugestões gerais por assunto para ajudar você a separar dados relevantes ao buscar um
+            canal oficial. Os procedimentos reais de atendimento da ABPA Bahia dependem de
+            confirmação institucional.
+          </p>
         </div>
+
+        <div class="topic-tabs" role="group" aria-label="Escolher assunto de orientação">
+          @for (topic of topics; track topic.id) {
+            <button
+              type="button"
+              class="topic-btn"
+              [class.active]="selectedTopicId() === topic.id"
+              [attr.aria-pressed]="selectedTopicId() === topic.id"
+              (click)="selectTopic(topic.id)"
+            >
+              {{ topic.label }}
+            </button>
+          }
+        </div>
+
+        <article class="card guide-panel" aria-live="polite">
+          <h3>{{ activeTopic().heading }}</h3>
+          <p class="guide-intro">{{ activeTopic().intro }}</p>
+          <ul class="guide-list">
+            @for (tip of activeTopic().tips; track tip) {
+              <li>{{ tip }}</li>
+            }
+          </ul>
+        </article>
       </div>
     </section>
   `,
-  styles: [`
-    .page-header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-      padding: 120px 0 60px;
-      text-align: center;
-      color: var(--text-light);
-    }
-    
-    .page-header h1 {
-      color: var(--text-light);
-      font-size: 3.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 4rem;
-    }
-
-    .contact-info h2, .contact-form-container h2 {
-      font-size: 2rem;
-      color: var(--primary-dark);
-      margin-bottom: 1rem;
-    }
-
-    .info-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 1.5rem;
-      padding: 1.5rem;
-      background: white;
-      border-radius: var(--radius-md);
-      margin-bottom: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      border-left: 4px solid var(--secondary-color);
-      transition: transform var(--transition-fast);
-    }
-
-    .info-card:hover {
-      transform: translateX(5px);
-    }
-
-    .info-icon {
-      font-size: 2rem;
-    }
-
-    .info-text h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.2rem;
-      color: var(--primary-color);
-    }
-
-    .info-text p {
-      color: var(--text-main);
-      margin: 0;
-      line-height: 1.4;
-    }
-
-    .social-contact {
-      margin-top: 3rem;
-    }
-
-    .social-contact h3 {
-      font-size: 1.2rem;
-      margin-bottom: 1rem;
-    }
-
-    .social-links {
-      display: flex;
-      gap: 1rem;
-    }
-
-    .social-btn {
-      padding: 0.8rem 1.5rem;
-      border-radius: var(--radius-full);
-      color: white;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .social-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-    }
-
-    .instagram {
-      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    }
-
-    .facebook {
-      background: #1877F2;
-    }
-
-    /* Form Styles */
-    .contact-form-container {
-      background: white;
-      padding: 3rem;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 600;
-      color: var(--primary-dark);
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 1rem;
-      border: 1px solid #ddd;
-      border-radius: var(--radius-md);
-      font-family: var(--font-body);
-      font-size: 1rem;
-      background: #fafafa;
-      transition: all var(--transition-fast);
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
-      background: white;
-    }
-
-    /* Map */
-    .map-section {
-      height: 400px;
-      width: 100%;
-      background: #e0e0e0;
-      position: relative;
-    }
-
-    .map-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-image: linear-gradient(#e0e0e0 1px, transparent 1px), linear-gradient(90deg, #e0e0e0 1px, transparent 1px);
-      background-size: 20px 20px;
-      background-color: #f5f5f5;
-    }
-
-    .map-content {
-      text-align: center;
-      background: rgba(255, 255, 255, 0.9);
-      padding: 2rem;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-    }
-
-    @media (max-width: 992px) {
-      .contact-grid {
-        grid-template-columns: 1fr;
+  styles: [
+    `
+      .channel-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
       }
-      .contact-form-container {
-        padding: 2rem;
+
+      .visiting-note {
+        font-size: 0.9rem;
       }
-    }
-  `]
+
+      .social-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .status-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        margin-top: 0.85rem;
+      }
+
+      .topic-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .topic-btn {
+        min-height: 44px;
+        padding: 0.55rem 1.2rem;
+        border-radius: var(--radius-full);
+        border: 2px solid var(--brand-primary);
+        background: var(--surface-card);
+        color: var(--brand-primary);
+        font-weight: 600;
+      }
+
+      .topic-btn.active,
+      .topic-btn:hover {
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+      }
+
+      .guide-panel {
+        max-width: 760px;
+      }
+
+      .guide-panel h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .guide-intro {
+        margin-bottom: 1rem;
+      }
+
+      .guide-list {
+        padding-left: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        color: var(--text-primary);
+      }
+    `,
+  ],
 })
-export class ContactComponent implements OnInit {
-  constructor() { }
+export class ContactComponent {
+  readonly config = inject(INSTITUTION_CONFIG_TOKEN);
 
-  ngOnInit(): void {
-    window.scrollTo(0, 0);
+  readonly topics: readonly ContactTopicGuide[] = [
+    {
+      id: 'adocao',
+      label: 'Adoção',
+      heading: 'Interesse em adotar um cão ou gato',
+      intro: 'Em geral, vale separar estas informações ao consultar um canal oficial de adoção:',
+      tips: [
+        'Bairro ou cidade onde mora e tipo de residência (casa ou apartamento).',
+        'Condições de segurança do local, como telas em janelas ou portões fechados.',
+        'Se já convivem outros animais ou crianças na residência.',
+        'Rotina diária disponível para cuidados, passeios e adaptação.',
+      ],
+    },
+    {
+      id: 'doacoes',
+      label: 'Doações e insumos',
+      heading: 'Doação de ração, insumos ou apoio financeiro',
+      intro: 'Orientações gerais de segurança antes de se deslocar ou transferir valores:',
+      tips: [
+        'Liste quais itens pretende doar e confirme se há demanda atual para eles.',
+        'Verifique previamente local e horário autorizados antes de levar doações presenciais.',
+        'Para contribuições financeiras, confirme sempre a titularidade em canal oficial.',
+      ],
+    },
+    {
+      id: 'voluntariado',
+      label: 'Voluntariado',
+      heading: 'Interesse em atuar como voluntário',
+      intro: 'Informações que costumam ser úteis ao consultar oportunidades de voluntariado:',
+      tips: [
+        'Dias e horários em que possui disponibilidade.',
+        'Atividades em que gostaria de colaborar (cuidados, transporte, comunicação ou eventos).',
+        'Experiência prévia com cães ou gatos, caso possua.',
+      ],
+    },
+    {
+      id: 'geral',
+      label: 'Outros assuntos',
+      heading: 'Parcerias, imprensa ou dúvidas gerais',
+      intro: 'Para tornar a comunicação mais objetiva ao procurar um canal oficial:',
+      tips: [
+        'Nome completo e organização ou projeto que representa, se aplicável.',
+        'Resumo claro da proposta ou dúvida.',
+        'Melhor forma e horário para retorno.',
+      ],
+    },
+  ];
+
+  readonly selectedTopicId = signal<ContactTopicId>('adocao');
+
+  readonly activeTopic = computed(
+    () => this.topics.find((topic) => topic.id === this.selectedTopicId()) ?? this.topics[0]
+  );
+
+  get hasVerifiedChannels(): boolean {
+    const c = this.config.channels;
+    return Boolean(
+      c.email ||
+        (c.phoneDisplay && c.phoneHref) ||
+        (c.whatsappDisplay && c.whatsappUrl) ||
+        c.address ||
+        c.socialLinks.length > 0
+    );
   }
 
-  onSubmit(event: Event) {
-    event.preventDefault();
-    alert('Sua mensagem foi enviada com sucesso! Entraremos em contato em breve.');
-    (event.target as HTMLFormElement).reset();
+  selectTopic(id: ContactTopicId): void {
+    this.selectedTopicId.set(id);
   }
 }

@@ -1,234 +1,144 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../components/page-header/page-header.component';
+import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
+import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 
 @Component({
   selector: 'app-about',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink, PageHeaderComponent, StatusNoticeComponent],
   template: `
-    <!-- Page Header -->
-    <div class="page-header">
-      <div class="container">
-        <h1 class="animate-fade-in">Quem Somos</h1>
-        <p class="subtitle animate-fade-in">Nossa história de dedicação aos animais da Bahia</p>
-      </div>
-    </div>
+    <app-page-header
+      eyebrow="Quem somos"
+      title="Sobre a ABPA Bahia"
+      subtitle="Identificação institucional e status atual de validação das informações neste site."
+    />
 
-    <!-- History Section -->
-    <section class="section">
+    <section class="section" aria-labelledby="mission-title">
       <div class="container">
-        <div class="history-grid">
-          <div class="history-text">
-            <h2>Pioneirismo na Proteção Animal</h2>
-            <p class="lead">
-              A Associação Brasileira Protetora dos Animais – Seção Bahia (ABPA-BA) é uma organização sem fins lucrativos, 
-              fundada em <strong>1939</strong>, sendo uma das pioneiras na causa animal no estado da Bahia.
-            </p>
+        <div class="about-intro">
+          <div class="section-heading">
+            <span class="eyebrow">Identificação</span>
+            <h2 id="mission-title">{{ config.fullName }}</h2>
             <p>
-              Em mais de 80 anos de história, resgatamos, tratamos e reabilitamos milhares de cães e gatos que sofreram 
-              abuso, abandono ou negligência nas ruas de Salvador. Todo o nosso trabalho é voltado para garantir que esses 
-              seres recebam o amor, o cuidado e o respeito que merecem.
-            </p>
-            <p>
-              Não recebemos nenhum tipo de auxílio financeiro governamental. Nossa força motriz vem exclusivamente da 
-              solidariedade de nossos associados, voluntários e simpatizantes da causa animal.
+              Este espaço reúne informações de referência sobre proteção animal para visitantes em
+              {{ config.region }} interessados em adoção responsável e apoio à causa. Detalhes
+              operacionais, estrutura física e histórico documental da {{ config.shortName }} só
+              devem constar aqui quando validados pela instituição.
             </p>
           </div>
-          <div class="history-image">
-            <div class="image-wrapper glass-panel">
-              <img src="/assets/images/hero.png" alt="Animais no Abrigo São Francisco" class="img-fluid rounded">
-              <div class="foundation-badge">
-                <span>Desde</span>
-                <strong>1939</strong>
-              </div>
-            </div>
-          </div>
+        </div>
+
+        <div class="section-heading">
+          <span class="eyebrow">Referências gerais</span>
+          <h2>Princípios amplamente adotados na proteção animal</h2>
+          <p>
+            Os pontos abaixo resumem boas práticas gerais de bem-estar animal — não descrevem
+            serviços específicos ou capacidade operacional atual da instituição.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card principle-card">
+            <h3>Bem-estar e respeito</h3>
+            <p>
+              Cuidado voltado a ambiente seguro, alimentação apropriada e tratamento respeitoso a
+              cães e gatos.
+            </p>
+          </article>
+
+          <article class="card principle-card">
+            <h3>Saúde preventiva</h3>
+            <p>
+              Atenção à vacinação, acompanhamento veterinário e controle populacional responsável.
+            </p>
+          </article>
+
+          <article class="card principle-card">
+            <h3>Adoção consciente</h3>
+            <p>
+              Planejamento prévio sobre rotina, segurança doméstica e compromisso de longo prazo
+              antes da chegada de um animal.
+            </p>
+          </article>
+
+          <article class="card principle-card">
+            <h3>Transparência</h3>
+            <p>
+              Divulgação responsável apenas de dados, números, canais e imagens com fonte e
+              autorização verificáveis.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Shelter Section -->
-    <section class="section bg-light">
+    <section class="section section-muted" aria-labelledby="transparency-title">
       <div class="container">
-        <div class="section-title">
-          <h2>O Abrigo São Francisco de Assis</h2>
-          <p>Nosso santuário e lar temporário para centenas de animais</p>
-        </div>
-        
-        <div class="shelter-info">
-          <p class="text-center" style="max-width: 800px; margin: 0 auto 3rem; font-size: 1.1rem;">
-            A ABPA-BA é mantenedora do <strong>Abrigo São Francisco de Assis</strong>, que acolhe atualmente cerca de 400 cães e gatos.
-            Aqui, os animais encontram segurança, alimentação e, mais importante, a esperança de uma nova família.
+        <div class="section-heading">
+          <span class="eyebrow">Transparência</span>
+          <h2 id="transparency-title">Informações pendentes de validação institucional</h2>
+          <p>
+            Para não apresentar dados desatualizados ou sem fonte oficial, os itens abaixo não estão
+            publicados nesta versão:
           </p>
-          
-          <div class="features-grid">
-            <div class="feature-card glass-panel">
-              <div class="feature-icon">🩺</div>
-              <h3>Cuidado Veterinário</h3>
-              <p>Todos os animais resgatados passam por atendimento veterinário regular, tanto no local quanto em clínicas parceiras, para tratamento de traumas físicos e doenças.</p>
-            </div>
-            
-            <div class="feature-card glass-panel">
-              <div class="feature-icon">💉</div>
-              <h3>Saúde Preventiva</h3>
-              <p>Garantimos que 100% dos nossos abrigados sejam alimentados com ração de qualidade, recebam todas as vacinas necessárias e vermífugos periódicos.</p>
-            </div>
-            
-            <div class="feature-card glass-panel">
-              <div class="feature-icon">✂️</div>
-              <h3>Castração</h3>
-              <p>Para combater a superpopulação e o abandono futuro, todos os nossos animais, sejam cães ou gatos, são castrados antes de estarem disponíveis para adoção.</p>
-            </div>
-            
-            <div class="feature-card glass-panel">
-              <div class="feature-icon">🏡</div>
-              <h3>Adoção Responsável</h3>
-              <p>Promovemos campanhas regulares para encontrar lares onde eles serão membros da família, acompanhando o processo para garantir uma adaptação feliz.</p>
-            </div>
-          </div>
+        </div>
+
+        <app-status-notice
+          title="Conteúdos aguardando confirmação formal"
+          message="Optamos por omitir estatísticas sem comprovação, histórico detalhado sem documento de referência, CNPJ, endereço de abrigo e dados bancários sem validação direta da instituição."
+        >
+          <ul class="pending-list">
+            <li>Histórico institucional revisado e documentação oficial (estatuto e CNPJ).</li>
+            <li>Informações atualizadas sobre abrigo, estrutura e política de visitação.</li>
+            <li>Relatórios de prestação de contas e fotografias reais autorizadas.</li>
+          </ul>
+        </app-status-notice>
+
+        <div class="next-steps">
+          <a routerLink="/adocao" class="btn btn-primary">Ver orientações de adoção</a>
+          <a routerLink="/doacoes" class="btn btn-outline">Ver orientações sobre doações</a>
+          <a routerLink="/contato" class="text-link">Consultar status de contato &rarr;</a>
         </div>
       </div>
     </section>
   `,
-  styles: [`
-    .page-header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-      padding: 120px 0 60px;
-      text-align: center;
-      color: var(--text-light);
-    }
-    
-    .page-header h1 {
-      color: var(--text-light);
-      font-size: 3.5rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .page-header .subtitle {
-      font-size: 1.2rem;
-      opacity: 0.9;
-    }
-    
-    .history-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 4rem;
-      align-items: center;
-    }
-    
-    .history-text h2 {
-      font-size: 2.5rem;
-      margin-bottom: 1.5rem;
-      color: var(--primary-dark);
-    }
-    
-    .history-text p {
-      font-size: 1.1rem;
-      margin-bottom: 1.2rem;
-      line-height: 1.7;
-    }
-    
-    .history-text .lead {
-      font-size: 1.3rem;
-      color: var(--secondary-color);
-      font-weight: 600;
-      margin-bottom: 2rem;
-    }
-    
-    .image-wrapper {
-      position: relative;
-      padding: 1rem;
-      background: white;
-    }
-    
-    .image-wrapper img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: var(--radius-md);
-    }
-    
-    .foundation-badge {
-      position: absolute;
-      bottom: -20px;
-      left: -20px;
-      background: var(--accent-color);
-      color: white;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-lg);
-      border: 4px solid white;
-    }
-    
-    .foundation-badge span {
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      font-weight: 600;
-      opacity: 0.9;
-    }
-    
-    .foundation-badge strong {
-      font-size: 2rem;
-      font-family: var(--font-heading);
-      line-height: 1;
-    }
-    
-    .bg-light {
-      background-color: #F0F4F1;
-    }
-    
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 2rem;
-    }
-    
-    .feature-card {
-      padding: 2rem;
-      background: white;
-      text-align: center;
-      transition: transform var(--transition-normal);
-      border-top: 4px solid var(--secondary-color);
-    }
-    
-    .feature-card:hover {
-      transform: translateY(-10px);
-    }
-    
-    .feature-icon {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-    }
-    
-    .feature-card h3 {
-      font-size: 1.3rem;
-      margin-bottom: 1rem;
-    }
-    
-    .feature-card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-    
-    @media (max-width: 992px) {
-      .history-grid {
-        grid-template-columns: 1fr;
+  styles: [
+    `
+      .about-intro {
+        margin-bottom: 1.5rem;
       }
-      .foundation-badge {
-        left: 20px;
-      }
-    }
-  `]
-})
-export class AboutComponent implements OnInit {
-  constructor() { }
 
-  ngOnInit(): void {
-    window.scrollTo(0, 0);
-  }
+      .principle-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        border-top: 3px solid var(--brand-primary);
+      }
+
+      .principle-card h3 {
+        font-size: 1.125rem;
+      }
+
+      .pending-list {
+        margin-top: 0.75rem;
+        padding-left: 1.2rem;
+        color: var(--text-notice);
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .next-steps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 1.25rem;
+        margin-top: 2rem;
+      }
+    `,
+  ],
+})
+export class AboutComponent {
+  readonly config = inject(INSTITUTION_CONFIG_TOKEN);
 }

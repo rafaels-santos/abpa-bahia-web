@@ -1,260 +1,208 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 
 @Component({
   selector: 'app-footer',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterLink],
   template: `
     <footer class="footer">
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand">
-            <div class="logo">
-              <div class="logo-icon">🐾</div>
-              <div class="logo-text">
-                <span class="logo-title">ABPA</span>
-                <span class="logo-subtitle">Bahia</span>
+            <div class="brand-heading">
+              <span class="brand-mark" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                  <circle cx="9.5" cy="12" r="2.8" fill="currentColor" />
+                  <circle cx="16" cy="9.2" r="2.8" fill="currentColor" />
+                  <circle cx="22.5" cy="12" r="2.8" fill="currentColor" />
+                  <path
+                    d="M16 14.8c-4.2 0-7.2 3.1-7.2 6.5 0 2.3 1.7 3.9 3.9 3.9 1.4 0 2.2-.5 3.3-.5s1.9.5 3.3.5c2.2 0 3.9-1.6 3.9-3.9 0-3.4-3-6.5-7.2-6.5Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>
+              <div>
+                <p class="brand-title">{{ config.shortName }}</p>
+                <p class="brand-region">{{ config.region }}</p>
               </div>
             </div>
             <p class="brand-desc">
-              Pioneira na proteção animal na Bahia desde 1939. 
-              Resgatando, tratando e encontrando lares amorosos para cães e gatos em Salvador.
+              {{ config.fullName }}. Espaço informativo com orientações gerais sobre adoção
+              responsável e transparência sobre dados institucionais pendentes.
             </p>
-            <div class="social-links">
-              <a href="https://www.instagram.com/abpabahia/" target="_blank" aria-label="Instagram" class="social-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-              </a>
-              <a href="https://www.facebook.com/ABPA.ba/" target="_blank" aria-label="Facebook" class="social-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-              </a>
-              <a href="https://www.youtube.com/channel/UCQ6wD_RygqBEAw3XX08_3xw" target="_blank" aria-label="YouTube" class="social-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
-              </a>
-            </div>
           </div>
-          
-          <div class="footer-links">
-            <h3>Navegação</h3>
-            <ul>
+
+          <div class="footer-col">
+            <h2>Navegação</h2>
+            <ul class="footer-list">
               <li><a routerLink="/">Início</a></li>
-              <li><a routerLink="/sobre">Quem Somos</a></li>
+              <li><a routerLink="/sobre">Sobre a ABPA Bahia</a></li>
               <li><a routerLink="/adocao">Adoção Responsável</a></li>
-              <li><a routerLink="/doacoes">Como Ajudar</a></li>
-              <li><a routerLink="/contato">Fale Conosco</a></li>
+              <li><a routerLink="/doacoes">Como Ajudar e Doações</a></li>
+              <li><a routerLink="/contato">Contato</a></li>
             </ul>
           </div>
-          
-          <div class="footer-contact">
-            <h3>Abrigo São Francisco</h3>
-            <p>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              Rua Marques de Olinda, 160, Paripe, Salvador - BA
-            </p>
-            <p>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              (71) 3346-6321
-            </p>
-            <p>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-              contato&#64;abpabahia.org.br
-            </p>
-          </div>
-          
-          <div class="footer-donate">
-            <h3>Apoie a ABPA-BA</h3>
-            <div class="pix-info">
-              <span class="pix-label">Chave PIX (E-mail):</span>
-              <span class="pix-key">dindodinda&#64;abpabahia.org.br</span>
-            </div>
-            <a routerLink="/doacoes" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Fazer Doação</a>
+
+          <div class="footer-col">
+            <h2>Canais Oficiais</h2>
+            @if (hasVerifiedChannels) {
+              <ul class="footer-list">
+                @if (config.channels.address) {
+                  <li>{{ config.channels.address }}</li>
+                }
+                @if (config.channels.phoneDisplay && config.channels.phoneHref) {
+                  <li>
+                    <a [href]="config.channels.phoneHref">{{ config.channels.phoneDisplay }}</a>
+                  </li>
+                }
+                @if (config.channels.email) {
+                  <li>
+                    <a [href]="'mailto:' + config.channels.email">{{ config.channels.email }}</a>
+                  </li>
+                }
+                @for (social of config.channels.socialLinks; track social.url) {
+                  <li>
+                    <a [href]="social.url" target="_blank" rel="noopener noreferrer">
+                      {{ social.label }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="pending-copy">
+                Endereço, telefone, e-mail, redes sociais e chave PIX não estão publicados neste
+                site enquanto não houver confirmação institucional verificável.
+              </p>
+              <a routerLink="/contato" class="footer-cta">Ver status dos canais</a>
+            }
           </div>
         </div>
-        
+
         <div class="footer-bottom">
-          <p>&copy; {{ currentYear }} ABPA Bahia. Todos os direitos reservados. Não recebemos auxílio governamental.</p>
+          <p>&copy; {{ currentYear }} {{ config.shortName }}. Conteúdo informativo — dados institucionais pendentes de confirmação.</p>
+          <p>Este site não utiliza rastreamento de cliques nem coleta automática de dados pessoais.</p>
         </div>
       </div>
     </footer>
   `,
-  styles: [`
-    .footer {
-      background-color: var(--bg-dark);
-      color: rgba(255,255,255,0.8);
-      padding: 5rem 0 2rem;
-      border-top: 4px solid var(--primary-color);
-    }
-    
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1.5fr 1.5fr;
-      gap: 3rem;
-      margin-bottom: 4rem;
-    }
-    
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 1.5rem;
-    }
-    
-    .logo-icon {
-      font-size: 2.5rem;
-      color: var(--secondary-color);
-    }
-    
-    .logo-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1;
-    }
-    
-    .logo-title {
-      font-family: var(--font-heading);
-      font-weight: 800;
-      font-size: 1.5rem;
-      color: var(--text-light);
-    }
-    
-    .logo-subtitle {
-      font-family: var(--font-body);
-      font-size: 0.9rem;
-      color: var(--secondary-color);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    
-    .brand-desc {
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
-    }
-    
-    .social-links {
-      display: flex;
-      gap: 1rem;
-    }
-    
-    .social-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 50%;
-      color: var(--text-light);
-      transition: all var(--transition-fast);
-    }
-    
-    .social-icon:hover {
-      background: var(--secondary-color);
-      transform: translateY(-3px);
-    }
-    
-    .footer h3 {
-      color: var(--text-light);
-      font-size: 1.2rem;
-      margin-bottom: 1.5rem;
-      position: relative;
-      padding-bottom: 0.5rem;
-    }
-    
-    .footer h3::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 30px;
-      height: 2px;
-      background: var(--secondary-color);
-    }
-    
-    .footer-links ul {
-      list-style: none;
-    }
-    
-    .footer-links li {
-      margin-bottom: 0.8rem;
-    }
-    
-    .footer-links a {
-      transition: color var(--transition-fast);
-    }
-    
-    .footer-links a:hover {
-      color: var(--secondary-color);
-      padding-left: 5px;
-    }
-    
-    .footer-contact p {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 1rem;
-      font-size: 0.95rem;
-    }
-    
-    .footer-contact svg {
-      color: var(--secondary-color);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    
-    .footer-donate {
-      background: rgba(255,255,255,0.05);
-      padding: 1.5rem;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    
-    .pix-info {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      background: rgba(0,0,0,0.2);
-      padding: 10px;
-      border-radius: var(--radius-sm);
-    }
-    
-    .pix-label {
-      font-size: 0.8rem;
-      color: var(--secondary-color);
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-    
-    .pix-key {
-      font-family: monospace;
-      font-size: 1.1rem;
-      color: var(--text-light);
-      word-break: break-all;
-    }
-    
-    .footer-bottom {
-      border-top: 1px solid rgba(255,255,255,0.1);
-      padding-top: 1.5rem;
-      text-align: center;
-      font-size: 0.85rem;
-      color: rgba(255,255,255,0.5);
-    }
-    
-    @media (max-width: 992px) {
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
+  styles: [
+    `
+      .footer {
+        background: var(--surface-footer);
+        color: var(--text-on-dark-muted);
+        padding: 3.75rem 0 2rem;
+        border-top: 4px solid var(--brand-primary);
       }
-    }
-    
-    @media (max-width: 576px) {
+
       .footer-grid {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1.3fr;
         gap: 2.5rem;
+        margin-bottom: 2.75rem;
       }
-    }
-  `]
+
+      .brand-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand-title {
+        font-family: var(--font-heading);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-on-dark);
+      }
+
+      .brand-region {
+        font-size: 0.85rem;
+        color: var(--brand-warm-on-dark);
+        font-weight: 600;
+      }
+
+      .brand-desc,
+      .pending-copy {
+        font-size: 0.95rem;
+        color: var(--text-on-dark-muted);
+      }
+
+      .footer-col h2 {
+        color: var(--text-on-dark);
+        font-size: 1.05rem;
+        margin-bottom: 1rem;
+      }
+
+      .footer-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .footer-list a {
+        color: var(--text-on-dark-muted);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .footer-list a:hover {
+        color: var(--brand-warm-on-dark);
+      }
+
+      .footer-cta {
+        display: inline-block;
+        margin-top: 0.85rem;
+        font-family: var(--font-heading);
+        font-weight: 600;
+        color: var(--brand-warm-on-dark);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .footer-bottom {
+        border-top: 1px solid var(--border-on-dark);
+        padding-top: 1.4rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        font-size: 0.875rem;
+      }
+
+      .footer-bottom p {
+        color: var(--text-on-dark-muted);
+      }
+
+      @media (max-width: 860px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+      }
+    `,
+  ],
 })
 export class FooterComponent {
-  currentYear = new Date().getFullYear();
+  readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+  readonly currentYear = new Date().getFullYear();
+
+  get hasVerifiedChannels(): boolean {
+    const c = this.config.channels;
+    return Boolean(
+      c.address || c.phoneDisplay || c.email || c.whatsappDisplay || c.socialLinks.length > 0
+    );
+  }
 }

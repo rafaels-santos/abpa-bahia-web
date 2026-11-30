@@ -1,38 +1,48 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { vi } from 'vitest';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
   beforeEach(async () => {
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [provideRouter([])],
     }).compileComponents();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
+  it('deve apresentar caminhos claros para adoção, doações, sobre e contato', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toContain('adoção responsável');
+    expect(el.querySelector('a[href="/adocao"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/doacoes"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/sobre"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/contato"]')).not.toBeNull();
   });
 
-  it('should render hero heading and primary action links', async () => {
+  it('não deve exibir perfis fictícios, números não verificados nem chave PIX não confirmada', () => {
     const fixture = TestBed.createComponent(HomeComponent);
-    await fixture.whenStable();
+    fixture.detectChanges();
 
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.hero h1')?.textContent).toContain(
-      'Amor e Proteção para quem mais precisa',
-    );
-    expect(compiled.querySelector('.hero-buttons a[href="/adocao"]')).not.toBeNull();
-    expect(compiled.querySelector('.hero-buttons a[href="/doacoes"]')).not.toBeNull();
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    const el = fixture.nativeElement as HTMLElement;
+    const text = el.textContent ?? '';
+
+    expect(el.querySelectorAll('img').length).toBe(0);
+    expect(text).not.toContain('Caramelo');
+    expect(text).not.toContain('Mia');
+    expect(text).not.toContain('Thor');
+    expect(text).not.toContain('~400');
+    expect(text).not.toContain('1939');
+    expect(text).not.toContain('dindodinda@abpabahia.org.br');
+    expect(text).not.toContain('serão publicadas');
+    expect(text).not.toContain('serão publicados');
   });
 
-  it('should not apply negative top margin to the hero section', async () => {
+  it('não deve aplicar margem negativa no topo da seção hero', () => {
     const fixture = TestBed.createComponent(HomeComponent);
-    await fixture.whenStable();
+    fixture.detectChanges();
 
     const styles = Array.from(document.querySelectorAll('style'))
       .map((style) => style.textContent ?? '')

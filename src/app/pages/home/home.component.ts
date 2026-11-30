@@ -1,488 +1,307 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
+import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterLink, StatusNoticeComponent],
   template: `
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-overlay"></div>
-      <div class="container hero-content">
-        <div class="hero-text animate-fade-in">
-          <h1>Amor e Proteção para quem mais precisa</h1>
-          <p>
-            Desde 1939, a ABPA Bahia transforma a vida de milhares de animais em situação de rua em Salvador. 
-            Conheça nosso trabalho e ajude a escrever novos finais felizes.
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">{{ config.shortName }} • {{ config.region }}</p>
+          <h1 id="hero-title">Acolhimento, cuidado e adoção responsável</h1>
+          <p class="hero-lead">
+            Espaço informativo da {{ config.fullName }}. Consulte orientações gerais de preparo para
+            adoção, caminhos sobre como apoiar a causa e o status atual dos dados institucionais
+            neste site.
           </p>
-          <div class="hero-buttons">
-            <a routerLink="/adocao" class="btn btn-primary">Quero Adotar</a>
-            <a routerLink="/doacoes" class="btn btn-accent">Fazer uma Doação</a>
+          <div class="hero-actions">
+            <a routerLink="/adocao" class="btn btn-accent">Quero adotar</a>
+            <a routerLink="/doacoes" class="btn btn-ghost-dark">Como ajudar</a>
           </div>
+          <a routerLink="/sobre" class="hero-secondary-link">Sobre a instituição &rarr;</a>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 420 340" fill="none" class="hero-illustration">
+            <rect x="16" y="16" width="388" height="308" rx="28" fill="#214430" />
+            <circle cx="332" cy="84" r="44" fill="#F6C46A" fill-opacity="0.22" />
+            <circle cx="332" cy="84" r="26" fill="#F6C46A" />
+            <path
+              d="M40 278C96 232 164 222 232 240C286 254 338 242 380 218V296C380 304 373 310 365 310H55C47 310 40 304 40 296V278Z"
+              fill="#2E6444"
+            />
+            <path d="M126 164L210 102L294 164V268H126V164Z" fill="#FAF8F4" />
+            <path
+              d="M110 168L210 92L310 168"
+              stroke="#F6C46A"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M210 174C210 174 184 156 184 139C184 129 192 122 201 122C206 122 210 126 210 129C210 126 214 122 219 122C228 122 236 129 236 139C236 156 210 174 210 174Z"
+              fill="#B84A14"
+            />
+            <circle cx="164" cy="212" r="20" fill="#1F6B3B" />
+            <ellipse cx="148" cy="210" rx="7" ry="14" fill="#173322" />
+            <ellipse cx="180" cy="210" rx="7" ry="14" fill="#173322" />
+            <path d="M142 268C142 244 152 230 164 230C176 230 186 244 186 268H142Z" fill="#1F6B3B" />
+            <circle cx="158" cy="209" r="2.5" fill="#FAF8F4" />
+            <circle cx="170" cy="209" r="2.5" fill="#FAF8F4" />
+            <ellipse cx="164" cy="216" rx="4" ry="3" fill="#FAF8F4" />
+            <path d="M236 196L244 212H230L236 196Z" fill="#B84A14" />
+            <path d="M268 196L274 212H260L268 196Z" fill="#B84A14" />
+            <circle cx="252" cy="218" r="18" fill="#B84A14" />
+            <path d="M234 268C234 247 242 235 252 235C262 235 270 247 270 268H234Z" fill="#B84A14" />
+            <circle cx="246" cy="216" r="2.3" fill="#FAF8F4" />
+            <circle cx="258" cy="216" r="2.3" fill="#FAF8F4" />
+            <path
+              d="M270 262C282 262 288 251 285 240"
+              stroke="#B84A14"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <p class="visual-caption">
+            Ilustração decorativa — fotografias de animais só devem ser exibidas com acervo e
+            autorização institucional confirmados.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- Impact Counters Section -->
-    <section class="impact-section section">
+    <section class="section" aria-labelledby="paths-title">
       <div class="container">
-        <div class="counters-grid">
-          <div class="counter-card glass-panel">
-            <div class="counter-icon">🏥</div>
-            <div class="counter-number">1939</div>
-            <div class="counter-label">Ano de Fundação</div>
-            <p>Pioneirismo na Bahia</p>
-          </div>
-          
-          <div class="counter-card glass-panel">
-            <div class="counter-icon">🐕</div>
-            <div class="counter-number">~400</div>
-            <div class="counter-label">Animais Abrigados</div>
-            <p>Aguardando um lar no Abrigo São Francisco</p>
-          </div>
-          
-          <div class="counter-card glass-panel">
-            <div class="counter-icon">❤️</div>
-            <div class="counter-number">100%</div>
-            <div class="counter-label">Amor e Dedicação</div>
-            <p>Mantidos exclusivamente por doações</p>
-          </div>
+        <div class="section-heading">
+          <span class="eyebrow">Caminhos claros</span>
+          <h2 id="paths-title">Por onde começar</h2>
+          <p>
+            Escolha o tema que você procura. Cada página separa claramente orientações gerais do que
+            ainda depende de confirmação institucional.
+          </p>
         </div>
-      </div>
-    </section>
 
-    <!-- About Snippet Section -->
-    <section class="about-snippet section bg-light">
-      <div class="container">
-        <div class="about-grid">
-          <div class="about-image glass-panel">
-            <img src="/assets/images/dog1.png" alt="Cachorro resgatado no abrigo" class="img-fluid rounded">
-          </div>
-          <div class="about-text">
-            <h2 class="section-title" style="text-align: left;">
-              Nossa Missão é Salvar Vidas
-            </h2>
+        <div class="grid-3">
+          <article class="card path-card">
+            <span class="path-tag">Adoção</span>
+            <h3>Prepare-se para adotar</h3>
             <p>
-              O Abrigo São Francisco de Assis acolhe centenas de cães e gatos vítimas de abandono e maus-tratos nas ruas de Salvador.
+              Consulte orientações gerais de guarda responsável e use o checklist local de preparo
+              antes de receber um cão ou gato em casa.
             </p>
+            <a routerLink="/adocao" class="text-link">Ir para Adoção &rarr;</a>
+          </article>
+
+          <article class="card path-card">
+            <span class="path-tag accent">Apoio</span>
+            <h3>Doações e apoio seguro</h3>
             <p>
-              Nosso objetivo central é promover condições dignas de vida, oferecendo assistência veterinária, alimentação, medicamentos, vacinação, e, principalmente, <strong>reabilitar e encontrar lares responsáveis por meio de campanhas de adoção</strong>.
+              Veja a situação atual dos dados financeiros neste site e referências gerais sobre
+              formas comuns de apoio à proteção animal.
             </p>
-            <a routerLink="/sobre" class="btn btn-outline" style="margin-top: 1.5rem;">Conheça Nossa História</a>
-          </div>
+            <a routerLink="/doacoes" class="text-link">Ir para Doações &rarr;</a>
+          </article>
+
+          <article class="card path-card">
+            <span class="path-tag">Contato</span>
+            <h3>Canais e preparo</h3>
+            <p>
+              Consulte a situação atual dos canais institucionais e veja sugestões gerais de
+              informações úteis para organizar antes de um contato.
+            </p>
+            <a routerLink="/contato" class="text-link">Ir para Contato &rarr;</a>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Quick Adoption Carousel -->
-    <section class="adoption-snippet section">
+    <section class="section section-muted" aria-labelledby="pillars-title">
       <div class="container">
-        <div class="section-title">
-          <h2>Prontos para Adoção</h2>
-          <p>Eles já estão vacinados, castrados e cheios de amor para dar. Dê uma chance!</p>
+        <div class="section-heading centered">
+          <span class="eyebrow">Critérios deste site</span>
+          <h2 id="pillars-title">Informações claras e sem promessas não verificadas</h2>
+          <p>
+            Em vez de estatísticas sem fonte ou fluxos simulados, este espaço adota critérios
+            objetivos para respeitar quem visita.
+          </p>
         </div>
-        
-        <div class="adoption-grid">
-          <!-- Pet Card 1 -->
-          <div class="pet-card">
-            <div class="pet-image">
-              <img src="/assets/images/dog1.png" alt="Cachorro Caramelo">
-              <span class="pet-badge">Cão</span>
-            </div>
-            <div class="pet-info">
-              <h3>Caramelo</h3>
-              <p class="pet-desc">Macho, Jovem, Porte Médio</p>
-              <p class="pet-bio">Muito brincalhão e dócil. Adora correr e brincar com bolinhas.</p>
-              <a routerLink="/adocao" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Conhecer</a>
-            </div>
-          </div>
 
-          <!-- Pet Card 2 -->
-          <div class="pet-card">
-            <div class="pet-image">
-              <img src="/assets/images/cat1.png" alt="Gato Frajola">
-              <span class="pet-badge cat">Gato</span>
-            </div>
-            <div class="pet-info">
-              <h3>Mia</h3>
-              <p class="pet-desc">Fêmea, Adulta, Porte Pequeno</p>
-              <p class="pet-bio">Calma e carinhosa. Procura um lar tranquilo para dormir no sofá.</p>
-              <a routerLink="/adocao" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Conhecer</a>
-            </div>
-          </div>
-          
-          <!-- Pet Card 3 (Placeholder for illustration) -->
-          <div class="pet-card">
-            <div class="pet-image" style="background-color: var(--primary-light); display: flex; align-items: center; justify-content: center; height: 250px;">
-              <span style="font-size: 4rem;">🐕</span>
-              <span class="pet-badge">Cão</span>
-            </div>
-            <div class="pet-info">
-              <h3>Thor</h3>
-              <p class="pet-desc">Macho, Adulto, Porte Grande</p>
-              <p class="pet-bio">Protetor e leal. Excelente companhia para famílias com quintal.</p>
-              <a routerLink="/adocao" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Conhecer</a>
-            </div>
-          </div>
-        </div>
-        
-        <div style="text-align: center; margin-top: 3rem;">
-          <a routerLink="/adocao" class="btn btn-outline">Ver Todos os Animais</a>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Sem jornadas simuladas</h3>
+            <p>
+              Perfis fictícios de animais, filtros sem efeito, formulários simulados e mapas
+              ilustrativos foram removidos.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Orientações bem identificadas</h3>
+            <p>
+              Guias de preparo e checklists são apresentados como referências gerais, sem afirmar
+              regras ou documentos internos não confirmados.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Somente dados verificados</h3>
+            <p>
+              Perfis de animais, chave PIX, contas bancárias e canais de contato exigem confirmação
+              institucional antes de aparecerem aqui.
+            </p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Donation CTA Section -->
-    <section class="cta-donate section">
+    <section class="section" aria-label="Aviso de dados institucionais pendentes">
       <div class="container">
-        <div class="cta-box glass-panel">
-          <div class="cta-content">
-            <h2>Não pode adotar? Você ainda pode ajudar!</h2>
-            <p>
-              Não recebemos ajuda governamental. O Abrigo São Francisco de Assis se mantém <strong>exclusivamente</strong> através de doações de pessoas como você.
-            </p>
-            <div class="pix-highlight">
-              <span>PIX:</span> <strong>dindodinda&#64;abpabahia.org.br</strong>
-            </div>
-            <a routerLink="/doacoes" class="btn btn-accent btn-lg">Descubra outras formas de doar</a>
+        <app-status-notice
+          title="Dados institucionais ainda não confirmados neste site"
+          message="Para proteger visitantes contra informações desatualizadas ou canais sem confirmação, este site não exibe perfis fictícios, formulários simulados, chave PIX nem contatos sem validação institucional."
+        >
+          <div class="notice-actions">
+            <a routerLink="/sobre" class="text-link">Ver detalhes sobre validação institucional</a>
+            <a routerLink="/contato" class="text-link">Ver status dos canais</a>
           </div>
-        </div>
+        </app-status-notice>
       </div>
     </section>
   `,
-  styles: [`
-    /* Hero Section */
-    .hero {
-      position: relative;
-      min-height: 90vh;
-      display: flex;
-      align-items: center;
-      background-image: url('/assets/images/hero.png');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed; /* Parallax effect */
-      padding-top: 100px;
-    }
-
-    .hero-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(to right, rgba(27, 42, 30, 0.9) 0%, rgba(27, 42, 30, 0.4) 100%);
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 10;
-    }
-
-    .hero-text {
-      max-width: 650px;
-      color: var(--text-light);
-    }
-
-    .hero-text h1 {
-      font-size: 3.5rem;
-      font-weight: 800;
-      margin-bottom: 1.5rem;
-      line-height: 1.1;
-      color: var(--text-light);
-      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }
-
-    .hero-text p {
-      font-size: 1.2rem;
-      margin-bottom: 2.5rem;
-      line-height: 1.6;
-      opacity: 0.9;
-    }
-
-    .hero-buttons {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-lg {
-      padding: 1rem 2rem;
-      font-size: 1.1rem;
-    }
-
-    /* Counters Section */
-    .impact-section {
-      background-color: var(--bg-color);
-      margin-top: -60px;
-      position: relative;
-      z-index: 20;
-      padding-top: 0;
-    }
-
-    .counters-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
-    }
-
-    .counter-card {
-      padding: 2.5rem 1.5rem;
-      text-align: center;
-      background: #ffffff;
-      transition: transform var(--transition-normal);
-    }
-
-    .counter-card:hover {
-      transform: translateY(-10px);
-    }
-
-    .counter-icon {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-    }
-
-    .counter-number {
-      font-family: var(--font-heading);
-      font-size: 3rem;
-      font-weight: 800;
-      color: var(--primary-color);
-      line-height: 1;
-      margin-bottom: 0.5rem;
-    }
-
-    .counter-label {
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: var(--secondary-color);
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .counter-card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    /* About Snippet */
-    .bg-light {
-      background-color: #F0F4F1;
-    }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: center;
-    }
-
-    .about-image {
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-xl);
-    }
-    
-    .about-image img {
-      width: 100%;
-      height: auto;
-      display: block;
-      transition: transform 0.5s ease;
-    }
-    
-    .about-image:hover img {
-      transform: scale(1.05);
-    }
-
-    .about-text p {
-      margin-bottom: 1.5rem;
-      font-size: 1.1rem;
-    }
-
-    /* Adoption Section */
-    .adoption-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 2.5rem;
-    }
-
-    .pet-card {
-      background: #ffffff;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-md);
-      transition: all var(--transition-normal);
-      border: 1px solid rgba(0,0,0,0.05);
-    }
-
-    .pet-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .pet-image {
-      position: relative;
-      height: 250px;
-      overflow: hidden;
-    }
-
-    .pet-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-
-    .pet-card:hover .pet-image img {
-      transform: scale(1.08);
-    }
-
-    .pet-badge {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: var(--primary-color);
-      color: white;
-      padding: 0.3rem 0.8rem;
-      border-radius: var(--radius-full);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-
-    .pet-badge.cat {
-      background: var(--secondary-color);
-    }
-
-    .pet-info {
-      padding: 1.5rem;
-    }
-
-    .pet-info h3 {
-      font-size: 1.5rem;
-      margin-bottom: 0.3rem;
-      color: var(--primary-dark);
-    }
-
-    .pet-desc {
-      color: var(--secondary-color);
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .pet-bio {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Donate CTA */
-    .cta-donate {
-      background-image: url('/assets/images/dog1.png');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      position: relative;
-    }
-    
-    .cta-donate::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(27, 42, 30, 0.85);
-    }
-
-    .cta-box {
-      position: relative;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 4rem;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .cta-content h2 {
-      color: var(--text-light);
-      font-size: 2.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .cta-content p {
-      color: rgba(255,255,255,0.9);
-      font-size: 1.2rem;
-      margin-bottom: 2rem;
-    }
-
-    .pix-highlight {
-      display: inline-block;
-      background: var(--glass-bg);
-      padding: 1rem 2rem;
-      border-radius: var(--radius-full);
-      font-size: 1.2rem;
-      margin-bottom: 2rem;
-      color: var(--primary-dark);
-    }
-
-    .pix-highlight span {
-      color: var(--secondary-color);
-      font-weight: 700;
-    }
-
-    .pix-highlight strong {
-      font-family: monospace;
-    }
-
-    /* Responsive */
-    @media (max-width: 992px) {
-      .hero-text h1 {
-        font-size: 2.8rem;
+  styles: [
+    `
+      .hero {
+        background: linear-gradient(135deg, var(--surface-dark) 0%, var(--surface-dark-elevated) 100%);
+        color: var(--text-on-dark);
+        padding: clamp(3rem, 6vw, 5rem) 0;
+        border-bottom: 4px solid var(--brand-warm-on-dark);
       }
-      .about-grid {
-        grid-template-columns: 1fr;
-      }
-      .counters-grid {
-        grid-template-columns: 1fr;
-      }
-      .impact-section {
-        margin-top: 2rem;
-        padding-top: 2rem;
-      }
-    }
 
-    @media (max-width: 768px) {
-      .hero-text h1 {
-        font-size: 2.2rem;
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 2.5rem;
+        align-items: center;
       }
-      .hero-buttons {
+
+      .hero-eyebrow {
+        font-family: var(--font-heading);
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--brand-warm-on-dark);
+        margin-bottom: 0.9rem;
+      }
+
+      .hero h1 {
+        color: var(--text-on-dark);
+        font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+        line-height: 1.12;
+        margin-bottom: 1.15rem;
+      }
+
+      .hero-lead {
+        color: var(--text-on-dark-muted);
+        font-size: clamp(1.03rem, 1.8vw, 1.18rem);
+        margin-bottom: 1.85rem;
+        max-width: 580px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        margin-bottom: 1.35rem;
+      }
+
+      .hero-secondary-link {
+        display: inline-block;
+        font-family: var(--font-heading);
+        font-weight: 600;
+        color: var(--brand-warm-on-dark);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .hero-visual {
+        display: flex;
         flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
       }
-      .btn {
-        width: 100%;
-      }
-      .cta-box {
-        padding: 2rem 1.5rem;
-      }
-      .cta-content h2 {
-        font-size: 2rem;
-      }
-      .pix-highlight {
-        font-size: 1rem;
-        padding: 0.8rem 1.2rem;
-      }
-    }
-  `]
-})
-export class HomeComponent implements OnInit {
-  constructor() { }
 
-  ngOnInit(): void {
-    window.scrollTo(0, 0);
-  }
+      .hero-illustration {
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .visual-caption {
+        font-size: 0.85rem;
+        color: var(--text-on-dark-muted);
+        text-align: center;
+        max-width: 380px;
+      }
+
+      .path-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+      }
+
+      .path-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .path-card p {
+        flex: 1;
+      }
+
+      .path-tag {
+        align-self: flex-start;
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-full);
+        background: var(--surface-tint);
+        color: var(--brand-primary);
+        font-family: var(--font-heading);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .path-tag.accent {
+        background: #FCEEE6;
+        color: var(--brand-accent);
+      }
+
+      .notice-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        margin-top: 0.85rem;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 540px) {
+        .hero-actions .btn {
+          width: 100%;
+        }
+      }
+    `,
+  ],
+})
+export class HomeComponent {
+  readonly config = inject(INSTITUTION_CONFIG_TOKEN);
 }
