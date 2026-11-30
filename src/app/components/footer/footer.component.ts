@@ -69,8 +69,8 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               </ul>
             } @else {
               <p class="pending-copy">
-                Telefone, e-mail, redes sociais e chave PIX não estão publicados neste site enquanto
-                não houver confirmação institucional verificável.
+                Telefone, e-mail e redes sociais não estão publicados neste site enquanto não houver
+                confirmação institucional verificável.
               </p>
               <a routerLink="/contato" class="footer-cta">Ver status dos canais</a>
             }

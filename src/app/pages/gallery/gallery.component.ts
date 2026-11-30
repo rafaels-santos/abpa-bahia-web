@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
@@ -107,9 +107,9 @@ import {
           </p>
         </div>
 
-        @if (activeEvents.length > 0) {
+        @if (activeEvents().length > 0) {
           <div class="grid-2 event-grid">
-            @for (event of activeEvents; track event.id) {
+            @for (event of activeEvents(); track event.id) {
               <article class="card event-card">
                 <span class="pill">{{ event.dateLabel }}</span>
                 <h3>{{ event.title }}</h3>
@@ -162,7 +162,7 @@ import {
               </article>
             }
           </div>
-        } @else if (activeEvents.length === 0) {
+        } @else if (activeEvents().length === 0) {
           <app-status-notice
             title="Nenhum evento ou registro de feira confirmado no momento"
             message="A agenda exibe apenas eventos atuais com data, horário e local público confirmado para divulgação."
@@ -382,6 +382,17 @@ import {
 })
 export class GalleryComponent {
   readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly now = signal(new Date());
+
+  readonly activeEvents = computed<readonly EventItem[]>(() =>
+    getActiveEvents(this.config, this.now())
+  );
+
+  constructor() {
+    const timerId = setInterval(() => this.now.set(new Date()), 30_000);
+    this.destroyRef.onDestroy(() => clearInterval(timerId));
+  }
 
   get routineMedia(): readonly GalleryMediaItem[] {
     return getAuthorizedGalleryMedia(this.config, 'shelter-routine');
@@ -397,10 +408,6 @@ export class GalleryComponent {
 
   get actionsMedia(): readonly GalleryMediaItem[] {
     return getAuthorizedGalleryMedia(this.config, 'actions');
-  }
-
-  get activeEvents(): readonly EventItem[] {
-    return getActiveEvents(this.config);
   }
 
   get confirmedActions(): readonly ActionItem[] {

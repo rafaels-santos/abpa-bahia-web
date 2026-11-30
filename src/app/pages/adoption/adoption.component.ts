@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
@@ -159,9 +159,9 @@ interface ChecklistItem {
           </p>
         </div>
 
-        @if (activeEvents.length > 0) {
+        @if (activeEvents().length > 0) {
           <div class="grid-2">
-            @for (event of activeEvents; track event.id) {
+            @for (event of activeEvents(); track event.id) {
               <article class="card fair-card">
                 <span class="fair-date">{{ event.dateLabel }}</span>
                 <h3>{{ event.title }}</h3>
@@ -469,9 +469,18 @@ interface ChecklistItem {
 })
 export class AdoptionComponent {
   private readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly now = signal(new Date());
 
   readonly animals = getAvailableAnimals(this.config);
-  readonly activeEvents: readonly EventItem[] = getActiveEvents(this.config);
+  readonly activeEvents = computed<readonly EventItem[]>(() =>
+    getActiveEvents(this.config, this.now())
+  );
+
+  constructor() {
+    const timerId = setInterval(() => this.now.set(new Date()), 30_000);
+    this.destroyRef.onDestroy(() => clearInterval(timerId));
+  }
   readonly filterOptions: readonly SpeciesFilter[] = ['Todos', 'Cão', 'Gato'];
   readonly selectedFilter = signal<SpeciesFilter>('Todos');
 

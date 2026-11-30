@@ -143,4 +143,54 @@ describe('GalleryComponent', () => {
     expect(imgs[0].getAttribute('height')).toBe('600');
     expect(el.querySelectorAll('.section-muted').length).toBe(3);
   });
+
+  it('oculta automaticamente um evento expirado enquanto a página permanece aberta', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-05T12:59:45-03:00'));
+
+    const expiringConfig: InstitutionConfig = {
+      ...INSTITUTION_CONFIG,
+      events: [
+        {
+          id: 'evt-expiring',
+          title: 'Feira em Encerramento',
+          dateLabel: '05/12/2026, 10h às 13h',
+          startsAt: '2026-12-05T10:00:00-03:00',
+          endsAt: '2026-12-05T13:00:00-03:00',
+          publicLocation: 'Praça Pública — Salvador',
+          distinctFromShelter: true,
+          summary: 'Evento ativo que expira em 15 segundos.',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/p/DgBJVb5BqZ-/',
+            publishedAt: '2026-11-21',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+      ],
+    };
+
+    try {
+      await TestBed.configureTestingModule({
+        imports: [GalleryComponent],
+        providers: [
+          provideRouter([]),
+          { provide: INSTITUTION_CONFIG_TOKEN, useValue: expiringConfig },
+        ],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(GalleryComponent);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Feira em Encerramento');
+
+      vi.advanceTimersByTime(30_000);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+        'Feira em Encerramento'
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

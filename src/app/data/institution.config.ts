@@ -302,7 +302,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary:
         'Mantém o Abrigo São Francisco de Assis como refúgio de resgate e reabilitação, com endereço preservado e sem visitas espontâneas.',
       verification: {
-        sourceUrl: 'https://www.instagram.com/abpabahia/',
+        sourceUrl: 'https://apoia.se/abpa',
         publishedAt: null,
         checkedAt: '2026-11-30',
         status: 'confirmed',
@@ -315,7 +315,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary:
         'Mantida por contribuições de apoiadores e eventos parceiros, sem dotação governamental contínua.',
       verification: {
-        sourceUrl: 'https://www.instagram.com/abpabahia/',
+        sourceUrl: 'https://apoia.se/abpa',
         publishedAt: null,
         checkedAt: '2026-11-30',
         status: 'confirmed',
@@ -354,8 +354,8 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary:
         'Feira presencial de adoção em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
       verification: {
-        sourceUrl: 'https://www.instagram.com/p/DgPxh_0kSkt/',
-        publishedAt: '2026-11-27',
+        sourceUrl: 'https://www.instagram.com/p/DgBJVb5BqZ-/',
+        publishedAt: '2026-11-21',
         checkedAt: '2026-11-30',
         status: 'confirmed',
         validatedBy: 'CMO',
