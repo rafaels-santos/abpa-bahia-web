@@ -112,5 +112,53 @@ describe('DonateComponent', () => {
       fixture.destroy();
       expect(() => vi.advanceTimersByTime(3000)).not.toThrow();
     });
+
+    it('deve reiniciar o timer ao clicar sucessivamente em copiar a chave PIX', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText },
+        configurable: true,
+      });
+
+      const fixture = TestBed.createComponent(DonateComponent);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const copyBtn = el.querySelector<HTMLButtonElement>('.btn-copy')!;
+
+      await fixture.componentInstance.copyPix();
+      fixture.detectChanges();
+      expect(copyBtn.textContent?.trim()).toBe('Copiado');
+
+      vi.advanceTimersByTime(2000);
+      await fixture.componentInstance.copyPix();
+      fixture.detectChanges();
+
+      vi.advanceTimersByTime(2000);
+      fixture.detectChanges();
+      expect(copyBtn.textContent?.trim()).toBe('Copiado');
+
+      vi.advanceTimersByTime(500);
+      fixture.detectChanges();
+      expect(copyBtn.textContent?.trim()).toBe('Copiar chave');
+    });
+
+    it('deve exibir feedback de erro quando a API de clipboard estiver ausente', async () => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: undefined,
+        configurable: true,
+      });
+
+      const fixture = TestBed.createComponent(DonateComponent);
+      fixture.detectChanges();
+
+      await fixture.componentInstance.copyPix();
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(fixture.componentInstance.copyStatus()).toBe('error');
+      expect(el.querySelector('.btn-copy')?.textContent?.trim()).toBe('Falha ao copiar');
+      expect(el.querySelector('.copy-feedback')?.textContent).toContain('Não foi possível copiar');
+    });
   });
 });

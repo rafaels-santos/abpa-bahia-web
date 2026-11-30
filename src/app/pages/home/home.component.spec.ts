@@ -39,4 +39,15 @@ describe('HomeComponent', () => {
     expect(text).not.toContain('serão publicadas');
     expect(text).not.toContain('serão publicados');
   });
+
+  it('não deve aplicar margem negativa no topo da seção hero', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const styles = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+
+    expect(styles).not.toContain('margin-top: -80px');
+  });
 });
