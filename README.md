@@ -25,6 +25,7 @@ npx ng test --watch=false
   - Paleta com papéis semânticos nomeados em [`src/styles.css`](src/styles.css) respeitando contraste WCAG AA.
   - Link de salto para o conteúdo principal (`skip-link`), foco visível de teclado (`:focus-visible`), suporte a `prefers-reduced-motion: reduce`, atributos ARIA e menu mobile com `inert`, fechamento via `Escape`, redimensionamento e mudança de rota.
   - Ilustração vetorial autoral (SVG inline) no lugar de imagens geradas por IA sem origem ou autorização verificável.
+  - Tipografia nativa do sistema (sem carregamento de Google Fonts ou outros recursos de terceiros), preservando a privacidade de quem acessa.
 
 ## Avaliação de medição de cliques e conclusão (Analytics)
 
