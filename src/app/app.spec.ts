@@ -41,4 +41,24 @@ describe('AppComponent', () => {
     await fixture.whenStable();
     expect(router.url).toBe('/');
   });
+
+  it('deve focar o conteúdo principal sem sair da rota atual ao acionar o link de salto', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(AppComponent);
+    await router.navigateByUrl('/doacoes');
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const skipLink = compiled.querySelector<HTMLAnchorElement>('a.skip-link');
+    const main = compiled.querySelector<HTMLElement>('main#conteudo-principal');
+
+    expect(skipLink).not.toBeNull();
+    expect(main).not.toBeNull();
+
+    skipLink!.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/doacoes');
+    expect(document.activeElement).toBe(main);
+  });
 });

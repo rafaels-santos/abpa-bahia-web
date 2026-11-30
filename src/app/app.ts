@@ -7,7 +7,9 @@ import { FooterComponent } from './components/footer/footer.component';
   selector: 'app-root',
   imports: [RouterOutlet, NavbarComponent, FooterComponent],
   template: `
-    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+    <a class="skip-link" href="#conteudo-principal" (click)="skipToMain($event)">
+      Pular para o conteúdo principal
+    </a>
     <app-navbar />
     <main id="conteudo-principal" class="main-content" tabindex="-1">
       <router-outlet />
@@ -29,4 +31,13 @@ import { FooterComponent } from './components/footer/footer.component';
 })
 export class AppComponent {
   readonly title = 'ABPA Bahia';
+
+  skipToMain(event: Event): void {
+    event.preventDefault();
+    const main = document.getElementById('conteudo-principal');
+    if (main) {
+      main.focus();
+      main.scrollIntoView?.();
+    }
+  }
 }

@@ -12,20 +12,9 @@ const MOBILE_BREAKPOINT = 860;
     <header class="navbar" [class.scrolled]="isScrolled()">
       <div class="container nav-inner">
         <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="ABPA Bahia — Página inicial">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-              <circle cx="9.5" cy="12" r="2.8" fill="currentColor" />
-              <circle cx="16" cy="9.2" r="2.8" fill="currentColor" />
-              <circle cx="22.5" cy="12" r="2.8" fill="currentColor" />
-              <path
-                d="M16 14.8c-4.2 0-7.2 3.1-7.2 6.5 0 2.3 1.7 3.9 3.9 3.9 1.4 0 2.2-.5 3.3-.5s1.9.5 3.3.5c2.2 0 3.9-1.6 3.9-3.9 0-3.4-3-6.5-7.2-6.5Z"
-                fill="currentColor"
-              />
-            </svg>
-          </span>
-          <span class="brand-text">
-            <span class="brand-title">ABPA</span>
-            <span class="brand-subtitle">Bahia</span>
+          <span class="brand-seal" aria-hidden="true">
+            <span class="brand-seal-main">ABPA</span>
+            <span class="brand-seal-sub">BAHIA</span>
           </span>
         </a>
 
@@ -106,7 +95,7 @@ const MOBILE_BREAKPOINT = 860;
         height: var(--navbar-height);
         display: flex;
         align-items: center;
-        background: rgba(250, 248, 244, 0.96);
+        background: rgba(252, 251, 247, 0.96);
         border-bottom: 1px solid var(--border-subtle);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
@@ -133,37 +122,32 @@ const MOBILE_BREAKPOINT = 860;
         color: var(--text-primary);
       }
 
-      .brand-mark {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: var(--brand-primary);
-        color: var(--text-on-dark);
+      .brand-seal {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-      }
-
-      .brand-text {
-        display: flex;
-        flex-direction: column;
-        line-height: 1.05;
-      }
-
-      .brand-title {
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid var(--brand-primary);
+        min-height: 44px;
         font-family: var(--font-heading);
         font-weight: 800;
-        font-size: 1.25rem;
-        color: var(--surface-dark);
+        letter-spacing: 0.04em;
       }
 
-      .brand-subtitle {
-        font-family: var(--font-heading);
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--brand-accent);
+      .brand-seal-main {
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+        padding: 0.45rem 0.65rem;
+        font-size: 1.02rem;
+        line-height: 1;
+      }
+
+      .brand-seal-sub {
+        background: var(--brand-yellow);
+        color: var(--brand-primary);
+        padding: 0.45rem 0.65rem;
+        font-size: 0.85rem;
+        line-height: 1;
       }
 
       .desktop-nav {
@@ -182,6 +166,7 @@ const MOBILE_BREAKPOINT = 860;
       .nav-links a {
         display: inline-flex;
         align-items: center;
+        min-height: 44px;
         padding: 0.5rem 0.85rem;
         border-radius: var(--radius-full);
         font-family: var(--font-heading);
@@ -292,7 +277,7 @@ const MOBILE_BREAKPOINT = 860;
       .mobile-links a.mobile-cta {
         background: var(--brand-accent);
         border-color: var(--brand-accent);
-        color: var(--text-on-dark);
+        color: var(--brand-primary);
         text-align: center;
       }
 
