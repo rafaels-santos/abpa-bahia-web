@@ -1,26 +1,32 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { FooterComponent } from './components/footer/footer.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, FooterComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent],
   template: `
-    <app-navbar></app-navbar>
-    <main class="main-content">
-      <router-outlet></router-outlet>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+    <app-navbar />
+    <main id="conteudo-principal" class="main-content" tabindex="-1">
+      <router-outlet />
     </main>
-    <app-footer></app-footer>
+    <app-footer />
   `,
-  styles: [`
-    .main-content {
-      min-height: calc(100vh - 400px); /* Aproximadamente altura da tela menos o footer */
-    }
-  `]
+  styles: [
+    `
+      .main-content {
+        min-height: calc(100vh - 320px);
+        padding-top: var(--navbar-height);
+      }
+
+      .main-content:focus {
+        outline: none;
+      }
+    `,
+  ],
 })
 export class AppComponent {
-  title = 'abpa-bahia-web';
+  readonly title = 'ABPA Bahia';
 }

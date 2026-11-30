@@ -1,0 +1,40 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { HomeComponent } from './home.component';
+
+describe('HomeComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('deve apresentar caminhos claros para adoção, doações, sobre e contato', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toContain('adoção responsável');
+    expect(el.querySelector('a[href="/adocao"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/doacoes"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/sobre"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/contato"]')).not.toBeNull();
+  });
+
+  it('não deve exibir perfis fictícios, números não verificados nem chave PIX não confirmada', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const text = el.textContent ?? '';
+
+    expect(el.querySelectorAll('img').length).toBe(0);
+    expect(text).not.toContain('Caramelo');
+    expect(text).not.toContain('Mia');
+    expect(text).not.toContain('Thor');
+    expect(text).not.toContain('~400');
+    expect(text).not.toContain('1939');
+    expect(text).not.toContain('dindodinda@abpabahia.org.br');
+  });
+});

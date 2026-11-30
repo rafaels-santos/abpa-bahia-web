@@ -1,304 +1,329 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../components/page-header/page-header.component';
+import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
+import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
+
+type CopyStatus = 'idle' | 'copied' | 'error';
 
 @Component({
   selector: 'app-donate',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink, PageHeaderComponent, StatusNoticeComponent],
   template: `
-    <!-- Page Header -->
-    <div class="page-header">
-      <div class="container">
-        <h1 class="animate-fade-in">Como Ajudar</h1>
-        <p class="subtitle animate-fade-in">Sua doação salva vidas e mantém o Abrigo São Francisco de Assis</p>
-      </div>
-    </div>
+    <app-page-header
+      eyebrow="Como ajudar"
+      title="Apoie a proteção animal com segurança"
+      subtitle="Conheça as formas de contribuir e acompanhe a publicação dos dados financeiros oficialmente confirmados pela ABPA Bahia."
+    />
 
-    <section class="section">
+    <section class="section" aria-labelledby="financial-title">
       <div class="container">
-        <div class="donate-intro text-center">
-          <h2>Nós precisamos de você!</h2>
-          <p class="lead" style="max-width: 800px; margin: 0 auto 3rem;">
-            A ABPA Bahia não recebe auxílio financeiro governamental. Nossa força motriz vem exclusivamente da 
-            solidariedade de nossos associados e doadores.
+        <div class="section-heading">
+          <span class="eyebrow">Contribuição financeira</span>
+          <h2 id="financial-title">PIX e dados bancários oficiais</h2>
+          <p>
+            Para proteger quem doa contra chaves desatualizadas ou golpes, exibimos somente dados
+            financeiros confirmados diretamente pela diretoria da instituição.
           </p>
         </div>
 
-        <div class="donate-grid">
-          <!-- PIX Donation (Primary) -->
-          <div class="donate-card primary glass-panel">
-            <div class="card-badge">Mais Rápido</div>
-            <div class="donate-icon">💸</div>
-            <h3>Doação via PIX</h3>
-            <p>A forma mais rápida e direta de ajudar a comprar ração e remédios hoje.</p>
-            
-            <div class="pix-box">
-              <span class="pix-label">Chave PIX (E-mail)</span>
-              <div class="pix-key-container">
-                <code class="pix-key">dindodinda&#64;abpabahia.org.br</code>
-                <button class="btn-copy" (click)="copyPix()" [class.copied]="copied" title="Copiar PIX">
-                  {{ copied ? 'Copiado!' : 'Copiar' }}
-                </button>
-              </div>
-            </div>
-          </div>
+        @if (hasVerifiedDonationChannel) {
+          <div class="grid-2">
+            @if (config.donation.pixKey) {
+              <article class="card donate-card">
+                <h3>Doação via PIX</h3>
+                <p>Confira o nome da titularidade no seu aplicativo bancário antes de confirmar.</p>
 
-          <!-- Transfer Donation -->
-          <div class="donate-card glass-panel">
-            <div class="donate-icon">🏦</div>
-            <h3>Transferência Bancária</h3>
-            <p>Para doações diretas em nossa conta institucional ou doações internacionais.</p>
-            
-            <ul class="bank-details">
-              <li><strong>Titular:</strong> Associação Brasileira Protetora dos Animais</li>
-              <li><strong>CNPJ:</strong> 13.974.795/0001-52</li>
-              <li style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">
-                <strong>Código IBAN:</strong><br>
-                BR31 6074 6948 0066 2000 0043 540C 1
-              </li>
-            </ul>
+                <div class="pix-box">
+                  <span class="pix-label">
+                    Chave PIX{{ config.donation.pixKeyType ? ' (' + config.donation.pixKeyType + ')' : '' }}
+                  </span>
+                  <div class="pix-row">
+                    <code class="pix-key">{{ config.donation.pixKey }}</code>
+                    <button
+                      type="button"
+                      class="btn-copy"
+                      [class.copied]="copyStatus() === 'copied'"
+                      [class.error]="copyStatus() === 'error'"
+                      (click)="copyPix()"
+                    >
+                      @switch (copyStatus()) {
+                        @case ('copied') {
+                          Copiado
+                        }
+                        @case ('error') {
+                          Falha ao copiar
+                        }
+                        @default {
+                          Copiar chave
+                        }
+                      }
+                    </button>
+                  </div>
+                  <p class="copy-feedback" aria-live="polite">
+                    @if (copyStatus() === 'copied') {
+                      Chave PIX copiada para a área de transferência.
+                    } @else if (copyStatus() === 'error') {
+                      Não foi possível copiar automaticamente. Selecione e copie a chave acima.
+                    }
+                  </p>
+                </div>
+              </article>
+            }
+
+            @if (hasBankDetails) {
+              <article class="card donate-card">
+                <h3>Transferência bancária</h3>
+                <ul class="bank-list">
+                  @if (config.donation.accountHolder) {
+                    <li><strong>Titular:</strong> {{ config.donation.accountHolder }}</li>
+                  }
+                  @if (config.donation.cnpj) {
+                    <li><strong>CNPJ:</strong> {{ config.donation.cnpj }}</li>
+                  }
+                  @if (config.donation.bankName) {
+                    <li><strong>Banco:</strong> {{ config.donation.bankName }}</li>
+                  }
+                  @if (config.donation.branch) {
+                    <li><strong>Agência:</strong> {{ config.donation.branch }}</li>
+                  }
+                  @if (config.donation.accountNumber) {
+                    <li><strong>Conta:</strong> {{ config.donation.accountNumber }}</li>
+                  }
+                  @if (config.donation.internationalCode) {
+                    <li><strong>Código internacional:</strong> {{ config.donation.internationalCode }}</li>
+                  }
+                </ul>
+              </article>
+            }
           </div>
+        } @else {
+          <app-status-notice
+            title="Chave PIX e dados bancários em validação oficial"
+            message="Os dados financeiros anteriores foram removidos até confirmação formal da diretoria da ABPA Bahia — inclusive porque o domínio antigo de e-mail não oferece garantia verificável de titularidade. Não realize transferências para chaves enviadas por terceiros sem confirmação oficial."
+          >
+            <div class="notice-actions">
+              <a routerLink="/contato" class="btn btn-primary">Ver status dos canais oficiais</a>
+            </div>
+          </app-status-notice>
+        }
+      </div>
+    </section>
+
+    <section class="section section-muted" aria-labelledby="other-ways-title">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Outras formas de apoio</span>
+          <h2 id="other-ways-title">Ajudar vai além de contribuições financeiras</h2>
+          <p>
+            Quando os canais oficiais forem confirmados, você também poderá combinar outras formas
+            práticas de apoio com a equipe.
+          </p>
         </div>
 
-        <!-- Other ways to help -->
-        <h3 class="text-center" style="margin: 4rem 0 2rem; font-size: 2rem;">Outras formas de ajudar</h3>
-        
-        <div class="other-ways-grid">
-          <div class="way-card">
-            <div class="way-icon">🍖</div>
-            <h4>Ração e Insumos</h4>
-            <p>Aceitamos doações de ração (cães e gatos), medicamentos veterinários, produtos de limpeza, toalhas e jornais entregues diretamente no abrigo.</p>
-          </div>
-          
-          <div class="way-card">
-            <div class="way-icon">🤝</div>
-            <h4>Seja Voluntário</h4>
-            <p>Doe seu tempo! Precisamos de ajuda para banhos, passeios, limpeza e organização de eventos de adoção. Entre em contato para saber como participar.</p>
-          </div>
-          
-          <div class="way-card">
-            <div class="way-icon">📢</div>
-            <h4>Divulgação</h4>
-            <p>Compartilhar nossas redes sociais e animais disponíveis para adoção não custa nada e tem um impacto gigante na vida deles!</p>
-          </div>
+        <div class="grid-3">
+          <article class="card way-card">
+            <h3>Ração e insumos</h3>
+            <p>
+              Ração para cães e gatos, produtos de limpeza, jornais, toalhas e medicamentos dentro
+              da validade ajudam na rotina de cuidado. A entrega deve ser combinada previamente pelo
+              canal oficial.
+            </p>
+          </article>
+
+          <article class="card way-card">
+            <h3>Voluntariado</h3>
+            <p>
+              Apoio presencial em cuidados, socialização, transporte solidário ou suporte em ações
+              de comunicação e eventos de adoção, conforme a necessidade da equipe.
+            </p>
+          </article>
+
+          <article class="card way-card">
+            <h3>Divulgação responsável</h3>
+            <p>
+              Compartilhar informações verificadas sobre guarda responsável e campanhas oficiais
+              amplia o alcance da causa sem custo financeiro.
+            </p>
+          </article>
+        </div>
+
+        <div class="bottom-cta">
+          <a routerLink="/adocao" class="btn btn-outline">Conhecer a adoção responsável</a>
+          <a routerLink="/contato" class="text-link">Ver o que preparar para entrar em contato &rarr;</a>
         </div>
       </div>
     </section>
   `,
-  styles: [`
-    .page-header {
-      background: linear-gradient(135deg, var(--accent-hover), var(--accent-color));
-      padding: 120px 0 60px;
-      text-align: center;
-      color: var(--text-light);
-    }
-    
-    .page-header h1 {
-      color: var(--text-light);
-      font-size: 3.5rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .text-center {
-      text-align: center;
-    }
-
-    .lead {
-      font-size: 1.2rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    .donate-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3rem;
-      margin-top: 2rem;
-    }
-
-    .donate-card {
-      background: white;
-      padding: 3rem;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      position: relative;
-      border-top: 5px solid var(--primary-color);
-      transition: transform var(--transition-normal);
-    }
-
-    .donate-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .donate-card.primary {
-      border-top-color: var(--secondary-color);
-      transform: scale(1.02);
-    }
-
-    .donate-card.primary:hover {
-      transform: scale(1.02) translateY(-5px);
-    }
-
-    .card-badge {
-      position: absolute;
-      top: -15px;
-      right: 30px;
-      background: var(--secondary-color);
-      color: white;
-      padding: 5px 15px;
-      border-radius: var(--radius-full);
-      font-weight: 700;
-      font-size: 0.9rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .donate-icon {
-      font-size: 3.5rem;
-      margin-bottom: 1rem;
-    }
-
-    .donate-card h3 {
-      font-size: 1.8rem;
-      margin-bottom: 1rem;
-      color: var(--primary-dark);
-    }
-
-    .donate-card p {
-      color: var(--text-muted);
-      margin-bottom: 2rem;
-    }
-
-    /* PIX Box */
-    .pix-box {
-      background: #F0F4F1;
-      padding: 1.5rem;
-      border-radius: var(--radius-md);
-      border: 1px dashed var(--primary-light);
-    }
-
-    .pix-label {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--primary-dark);
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-
-    .pix-key-container {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: white;
-      padding: 0.5rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid #ddd;
-    }
-
-    .pix-key {
-      flex: 1;
-      font-family: monospace;
-      font-size: 1.1rem;
-      color: var(--text-main);
-      overflow-wrap: anywhere;
-    }
-
-    .btn-copy {
-      background: var(--primary-color);
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-    }
-
-    .btn-copy:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-copy.copied {
-      background: var(--secondary-color);
-    }
-
-    .bank-details {
-      list-style: none;
-      padding: 0;
-    }
-
-    .bank-details li {
-      padding: 0.8rem 0;
-      border-bottom: 1px solid #eee;
-    }
-
-    .bank-details li:last-child {
-      border-bottom: none;
-    }
-
-    /* Other Ways */
-    .other-ways-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
-    }
-
-    .way-card {
-      text-align: center;
-      padding: 2rem;
-      background: white;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .way-icon {
-      font-size: 2.5rem;
-      margin-bottom: 1rem;
-    }
-
-    .way-card h4 {
-      font-size: 1.2rem;
-      color: var(--primary-dark);
-    }
-
-    .way-card p {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-    }
-
-    @media (max-width: 992px) {
-      .donate-grid {
-        grid-template-columns: 1fr;
+  styles: [
+    `
+      .donate-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
       }
-      .donate-card.primary {
-        transform: none;
+
+      .pix-box {
+        background: var(--surface-tint);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        padding: 1.15rem;
       }
-      .donate-card.primary:hover {
-        transform: translateY(-5px);
+
+      .pix-label {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--brand-primary);
+        margin-bottom: 0.55rem;
       }
-      .other-ways-grid {
-        grid-template-columns: 1fr;
+
+      .pix-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 0.65rem;
       }
-    }
-  `]
+
+      .pix-key {
+        flex: 1;
+        min-width: 180px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.98rem;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+      }
+
+      .btn-copy {
+        min-height: 40px;
+        padding: 0.45rem 1rem;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: var(--brand-primary);
+        color: var(--text-on-dark);
+        font-weight: 600;
+      }
+
+      .btn-copy:hover {
+        background: var(--brand-primary-hover);
+      }
+
+      .btn-copy.copied {
+        background: var(--surface-dark);
+      }
+
+      .btn-copy.error {
+        background: var(--brand-accent);
+      }
+
+      .copy-feedback {
+        min-height: 1.35rem;
+        margin-top: 0.55rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .bank-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .bank-list li {
+        padding-bottom: 0.65rem;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .bank-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .notice-actions {
+        margin-top: 1rem;
+      }
+
+      .way-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .bottom-cta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 1.5rem;
+        margin-top: 2rem;
+      }
+    `,
+  ],
 })
-export class DonateComponent implements OnInit {
-  copied = false;
-  pixKey = 'dindodinda@abpabahia.org.br';
+export class DonateComponent implements OnDestroy {
+  readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+  readonly copyStatus = signal<CopyStatus>('idle');
 
-  constructor() { }
+  private resetTimerId: ReturnType<typeof setTimeout> | null = null;
 
-  ngOnInit(): void {
-    window.scrollTo(0, 0);
+  get hasBankDetails(): boolean {
+    const d = this.config.donation;
+    return Boolean(
+      d.accountHolder || d.cnpj || d.bankName || d.branch || d.accountNumber || d.internationalCode
+    );
   }
 
-  copyPix() {
-    navigator.clipboard.writeText(this.pixKey).then(() => {
-      this.copied = true;
-      setTimeout(() => {
-        this.copied = false;
-      }, 2000);
-    });
+  get hasVerifiedDonationChannel(): boolean {
+    return Boolean(this.config.donation.pixKey) || this.hasBankDetails;
+  }
+
+  async copyPix(): Promise<void> {
+    const pixKey = this.config.donation.pixKey;
+    if (!pixKey) {
+      return;
+    }
+
+    this.clearResetTimer();
+
+    if (!navigator.clipboard?.writeText) {
+      this.copyStatus.set('error');
+      this.scheduleReset();
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(pixKey);
+      this.copyStatus.set('copied');
+    } catch {
+      this.copyStatus.set('error');
+    }
+
+    this.scheduleReset();
+  }
+
+  ngOnDestroy(): void {
+    this.clearResetTimer();
+  }
+
+  private scheduleReset(): void {
+    this.resetTimerId = setTimeout(() => {
+      this.copyStatus.set('idle');
+      this.resetTimerId = null;
+    }, 2500);
+  }
+
+  private clearResetTimer(): void {
+    if (this.resetTimerId !== null) {
+      clearTimeout(this.resetTimerId);
+      this.resetTimerId = null;
+    }
   }
 }
