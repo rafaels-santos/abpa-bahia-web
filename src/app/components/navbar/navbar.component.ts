@@ -42,6 +42,7 @@ const MOBILE_BREAKPOINT = 860;
             </li>
             <li><a routerLink="/sobre" routerLinkActive="active">Sobre</a></li>
             <li><a routerLink="/adocao" routerLinkActive="active">Adoção</a></li>
+            <li><a routerLink="/galeria" routerLinkActive="active">Galeria</a></li>
             <li><a routerLink="/contato" routerLinkActive="active">Contato</a></li>
           </ul>
           <a routerLink="/doacoes" routerLinkActive="active-cta" class="btn btn-accent nav-cta">
@@ -85,6 +86,7 @@ const MOBILE_BREAKPOINT = 860;
         </li>
         <li><a routerLink="/sobre" routerLinkActive="active" (click)="closeMenu()">Sobre</a></li>
         <li><a routerLink="/adocao" routerLinkActive="active" (click)="closeMenu()">Adoção</a></li>
+        <li><a routerLink="/galeria" routerLinkActive="active" (click)="closeMenu()">Galeria</a></li>
         <li>
           <a routerLink="/doacoes" routerLinkActive="active" (click)="closeMenu()" class="mobile-cta">
             Como Ajudar e Doações

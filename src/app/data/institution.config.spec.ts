@@ -1,15 +1,227 @@
-import { INSTITUTION_CONFIG } from './institution.config';
+import {
+  getActiveEvents,
+  getAuthorizedGalleryMedia,
+  getAvailableAnimals,
+  getConfirmedActions,
+  getConfirmedFacts,
+  INSTITUTION_CONFIG,
+  InstitutionConfig,
+} from './institution.config';
 
 describe('INSTITUTION_CONFIG', () => {
-  it('deve iniciar sem canais, dados financeiros ou animais não verificados e com analytics desativado', () => {
-    expect(INSTITUTION_CONFIG.adoptionAnimals).toEqual([]);
-    expect(INSTITUTION_CONFIG.donation.pixKey).toBeNull();
-    expect(INSTITUTION_CONFIG.donation.cnpj).toBeNull();
-    expect(INSTITUTION_CONFIG.donation.internationalCode).toBeNull();
-    expect(INSTITUTION_CONFIG.channels.email).toBeNull();
-    expect(INSTITUTION_CONFIG.channels.phoneDisplay).toBeNull();
-    expect(INSTITUTION_CONFIG.channels.address).toBeNull();
-    expect(INSTITUTION_CONFIG.channels.socialLinks).toEqual([]);
+  it('keeps unverified institutional data and shelter address fields absent by default', () => {
     expect(INSTITUTION_CONFIG.analytics.enabled).toBe(false);
+    expect(INSTITUTION_CONFIG.donation.pixKey).toBeNull();
+    expect(INSTITUTION_CONFIG.channels.email).toBeNull();
+    expect(INSTITUTION_CONFIG.channels.socialLinks).toEqual([]);
+    expect('address' in INSTITUTION_CONFIG.channels).toBe(false);
+    expect('visitingNotes' in INSTITUTION_CONFIG.channels).toBe(false);
+    expect(INSTITUTION_CONFIG.facts).toEqual([]);
+    expect(INSTITUTION_CONFIG.actions).toEqual([]);
+    expect(INSTITUTION_CONFIG.events).toEqual([]);
+    expect(INSTITUTION_CONFIG.adoptionAnimals).toEqual([]);
+    expect(INSTITUTION_CONFIG.galleryMedia).toEqual([]);
+  });
+
+  it('filters out unconfirmed facts, expired events, ambiguous locations, unavailable animals, and unconsented or hotlinked media', () => {
+    const now = new Date('2026-11-30T12:00:00Z');
+    const sample: InstitutionConfig = {
+      ...INSTITUTION_CONFIG,
+      facts: [
+        {
+          id: 'fact-ok',
+          title: 'Fato confirmado',
+          summary: 'Publicado com fonte verificada.',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'fact-pending',
+          title: 'Fato sem validação',
+          summary: 'Não deve aparecer.',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: null,
+            checkedAt: '2026-11-30',
+            status: 'pending',
+            validatedBy: 'CMO',
+          },
+        },
+      ],
+      actions: [
+        {
+          id: 'act-ambiguous',
+          title: 'Ação com local ambíguo',
+          summary: 'Local não distinto do abrigo deve ser omitido.',
+          publicLocation: 'SYNTHETIC_SHELTER_ADDRESS_MARKER',
+          distinctFromShelter: false,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-28',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+      ],
+      events: [
+        {
+          id: 'evt-active',
+          title: 'Feirinha Pública',
+          dateLabel: '05/12/2026, 09h às 14h',
+          startsAt: '2026-12-05T09:00:00-03:00',
+          endsAt: '2026-12-05T14:00:00-03:00',
+          publicLocation: 'Parque Público da Cidade — Salvador',
+          distinctFromShelter: true,
+          summary: 'Evento público confirmado.',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'evt-expired',
+          title: 'Feirinha Passada',
+          dateLabel: '10/11/2026',
+          startsAt: '2026-11-10T09:00:00-03:00',
+          endsAt: '2026-11-10T14:00:00-03:00',
+          publicLocation: 'Praça Pública',
+          distinctFromShelter: true,
+          summary: 'Expirado.',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-05',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'evt-ambiguous',
+          title: 'Evento sem distinção do abrigo',
+          dateLabel: '12/12/2026',
+          startsAt: '2026-12-12T09:00:00-03:00',
+          endsAt: null,
+          publicLocation: 'SYNTHETIC_SHELTER_ADDRESS_MARKER',
+          distinctFromShelter: false,
+          summary: 'Deve ser bloqueado.',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+      ],
+      adoptionAnimals: [
+        {
+          id: 'ani-1',
+          name: 'Mel',
+          species: 'Cão',
+          sex: 'Fêmea',
+          ageStage: 'Adulta',
+          size: 'Médio',
+          summary: 'Dócil.',
+          imageUrl: 'assets/images/mel.jpg',
+          imageAlt: 'Cadela Mel',
+          sourceVerified: true,
+          available: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'ani-2',
+          name: 'Thor',
+          species: 'Cão',
+          sex: 'Macho',
+          ageStage: 'Jovem',
+          size: 'Grande',
+          summary: 'Indisponível.',
+          imageUrl: 'assets/images/thor.jpg',
+          imageAlt: 'Cão Thor',
+          sourceVerified: true,
+          available: false,
+        },
+      ],
+      galleryMedia: [
+        {
+          id: 'med-ok',
+          category: 'actions',
+          title: 'Ação comunitária',
+          caption: 'Registro autorizado.',
+          imageUrl: 'assets/images/acao-1.jpg',
+          imageAlt: 'Voluntários em ação comunitária',
+          width: 800,
+          height: 600,
+          reusableConsent: true,
+          consentReference: 'Autorização institucional CMO 2026-11-30',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'med-no-consent',
+          category: 'shelter-routine',
+          title: 'Sem consentimento',
+          caption: 'Post público sem autorização.',
+          imageUrl: 'assets/images/rotina.jpg',
+          imageAlt: 'Foto de rotina',
+          width: 800,
+          height: 600,
+          reusableConsent: false,
+          consentReference: null,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'med-hotlink',
+          category: 'fairs-events',
+          title: 'Hotlink externo proibido',
+          caption: 'Não deve passar.',
+          imageUrl: 'https://instagram.com/media.jpg',
+          imageAlt: 'Imagem externa',
+          width: 800,
+          height: 600,
+          reusableConsent: true,
+          consentReference: 'Autorização',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+      ],
+    };
+
+    expect(getConfirmedFacts(sample).map((f) => f.id)).toEqual(['fact-ok']);
+    expect(getConfirmedActions(sample)[0].publicLocation).toBeNull();
+    expect(getActiveEvents(sample, now).map((e) => e.id)).toEqual(['evt-active']);
+    expect(getAvailableAnimals(sample).map((a) => a.id)).toEqual(['ani-1']);
+    expect(getAuthorizedGalleryMedia(sample).map((m) => m.id)).toEqual(['med-ok']);
   });
 });

@@ -27,7 +27,7 @@ O site busca acolher visitantes interessados em **adotar um cão ou gato**, **ap
 
 - **O que funciona de forma interativa hoje**: navegação entre rotas, menu responsivo acessível, checklist local de preparo para adoção (`/adocao`) e seletor de orientações por assunto (`/contato`).
 - **O que é apenas orientação geral**: os guias de guarda responsável, as sugestões de preparo para contato e as referências de apoio material/voluntariado não representam procedimentos internos, documentos ou regras oficiais da ABPA Bahia.
-- **O que depende de ativação institucional**: exibição de animais disponíveis para adoção, chave PIX, dados bancários, endereço/política de visitação e canais de atendimento/redes sociais.
+- **O que depende de ativação institucional**: exibição de animais disponíveis para adoção, chave PIX, dados bancários, agenda em locais públicos confirmados, imagens autorizadas na galeria e canais de atendimento/redes sociais (o endereço do abrigo nunca é publicado neste site).
 
 ---
 
@@ -100,7 +100,8 @@ src/
 
 Todos os dados institucionais exibidos condicionalmente ficam centralizados em [`src/app/data/institution.config.ts`](src/app/data/institution.config.ts), no objeto `INSTITUTION_CONFIG` (injetado via `INSTITUTION_CONFIG_TOKEN`):
 
-- `channels`: e-mail, telefone (`phoneDisplay` / `phoneHref`), WhatsApp, endereço, notas de visitação e `socialLinks`.
+- `channels`: e-mail, telefone (`phoneDisplay` / `phoneHref`), WhatsApp e `socialLinks` (sem campo de endereço do abrigo).
+- `facts`, `actions`, `events`, `adoptionAnimals` e `galleryMedia`: listas tipadas com metadados de fonte, data, validação e consentimento.
 - `donation`: `pixKey`, `pixKeyType`, `accountHolder`, `cnpj`, `bankName`, `branch`, `accountNumber` e `internationalCode`.
 - `adoptionAnimals`: lista de animais com `sourceVerified: true`, foto autorizada e dados confirmados.
 - `analytics`: política de medição (`enabled: false` por padrão).
@@ -131,6 +132,6 @@ Antes de publicar canais, dados financeiros ou perfis de adoção, a diretoria d
 1. **Domínio e e-mail institucional**: o domínio antigo `abpabahia.org.br` atualmente exibe conteúdo de terceiros não relacionado à instituição e **não deve ser utilizado** para e-mail ou chave PIX até recuperação/validação comprovada.
 2. **Chave PIX e dados bancários**: chave PIX ativa, tipo da chave, titularidade oficial, CNPJ e dados bancários (banco, agência, conta e IBAN, se aplicável).
 3. **Canais de atendimento**: e-mail oficial ativo, telefone e/ou WhatsApp, horário de atendimento e links oficiais de redes sociais com titularidade confirmada.
-4. **Endereço e política de visitação**: confirmar se o endereço exato do abrigo pode ser divulgado publicamente (ou apenas após contato prévio) e quais são as regras/horários de visita e entrega de insumos.
+4. **Agenda e locais públicos de eventos**: confirmar apenas datas, horários e locais públicos distintos do abrigo para publicação (o endereço privado do abrigo nunca deve ser divulgado).
 5. **Catálogo de adoção e acervo fotográfico**: fotos reais autorizadas e fichas atualizadas dos animais disponíveis (nome, espécie, sexo, faixa etária, porte, temperamento e situação de saúde/castração).
 6. **Dados históricos e transparência**: texto institucional validado (incluindo ano de fundação e números oficiais atuais), estatuto e relatórios de prestação de contas, se aplicável.

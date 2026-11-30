@@ -35,8 +35,6 @@ describe('FooterComponent', () => {
         phoneHref: 'tel:+5571999990000',
         whatsappDisplay: null,
         whatsappUrl: null,
-        address: 'Salvador - BA',
-        visitingNotes: null,
         socialLinks: [{ label: 'Instagram oficial', url: 'https://instagram.com/exemplo' }],
       },
     };

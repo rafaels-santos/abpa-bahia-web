@@ -61,8 +61,6 @@ describe('ContactComponent', () => {
         phoneHref: 'tel:+5571988887777',
         whatsappDisplay: '(71) 98888-7777',
         whatsappUrl: 'https://wa.me/5571988887777',
-        address: 'Salvador - BA',
-        visitingNotes: 'Visitas mediante agendamento prévio.',
         socialLinks: [
           {
             label: 'Instagram',

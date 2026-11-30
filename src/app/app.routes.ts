@@ -18,6 +18,12 @@ export const routes: Routes = [
       import('./pages/adoption/adoption.component').then((m) => m.AdoptionComponent),
   },
   {
+    path: 'galeria',
+    title: 'Galeria e Ações — ABPA Bahia',
+    loadComponent: () =>
+      import('./pages/gallery/gallery.component').then((m) => m.GalleryComponent),
+  },
+  {
     path: 'doacoes',
     title: 'Como Ajudar e Doações — ABPA Bahia',
     loadComponent: () => import('./pages/donate/donate.component').then((m) => m.DonateComponent),

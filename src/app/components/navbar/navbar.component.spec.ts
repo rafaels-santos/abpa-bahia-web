@@ -36,7 +36,7 @@ describe('NavbarComponent', () => {
     const toggle = el.querySelector<HTMLButtonElement>('.mobile-toggle');
     const mobileNav = el.querySelector<HTMLElement>('#mobile-menu');
 
-    expect(links).toEqual(['/', '/sobre', '/adocao', '/contato', '/doacoes']);
+    expect(links).toEqual(['/', '/sobre', '/adocao', '/galeria', '/contato', '/doacoes']);
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
     expect(toggle?.getAttribute('aria-controls')).toBe('mobile-menu');
     expect(mobileNav?.hasAttribute('inert')).toBe(true);

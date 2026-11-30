@@ -86,11 +86,11 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 
         <app-status-notice
           title="Conteúdos aguardando confirmação formal"
-          message="Optamos por omitir estatísticas sem comprovação, histórico detalhado sem documento de referência, CNPJ, endereço de abrigo e dados bancários sem validação direta da instituição."
+          message="Optamos por omitir estatísticas sem comprovação, histórico detalhado sem documento de referência, CNPJ e dados bancários sem validação direta da instituição. O endereço do abrigo não é divulgado neste site."
         >
           <ul class="pending-list">
             <li>Histórico institucional revisado e documentação oficial (estatuto e CNPJ).</li>
-            <li>Informações atualizadas sobre abrigo, estrutura e política de visitação.</li>
+            <li>Agenda pública de ações e feirinhas em locais públicos confirmados.</li>
             <li>Relatórios de prestação de contas e fotografias reais autorizadas.</li>
           </ul>
         </app-status-notice>
