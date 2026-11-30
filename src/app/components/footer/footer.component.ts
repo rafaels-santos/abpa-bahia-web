@@ -11,16 +11,9 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
         <div class="footer-grid">
           <div class="footer-brand">
             <div class="brand-heading">
-              <span class="brand-mark" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-                  <circle cx="9.5" cy="12" r="2.8" fill="currentColor" />
-                  <circle cx="16" cy="9.2" r="2.8" fill="currentColor" />
-                  <circle cx="22.5" cy="12" r="2.8" fill="currentColor" />
-                  <path
-                    d="M16 14.8c-4.2 0-7.2 3.1-7.2 6.5 0 2.3 1.7 3.9 3.9 3.9 1.4 0 2.2-.5 3.3-.5s1.9.5 3.3.5c2.2 0 3.9-1.6 3.9-3.9 0-3.4-3-6.5-7.2-6.5Z"
-                    fill="currentColor"
-                  />
-                </svg>
+              <span class="brand-seal" aria-hidden="true">
+                <span class="brand-seal-main">ABPA</span>
+                <span class="brand-seal-sub">BAHIA</span>
               </span>
               <div>
                 <p class="brand-title">{{ config.shortName }}</p>
@@ -107,15 +100,32 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
         margin-bottom: 1rem;
       }
 
-      .brand-mark {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        background: var(--brand-primary);
-        color: var(--text-on-dark);
+      .brand-seal {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid var(--brand-yellow);
+        min-height: 44px;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      .brand-seal-main {
+        background: var(--surface-dark-elevated);
+        color: var(--text-on-dark);
+        padding: 0.45rem 0.65rem;
+        font-size: 0.95rem;
+        line-height: 1;
+      }
+
+      .brand-seal-sub {
+        background: var(--brand-yellow);
+        color: var(--brand-primary);
+        padding: 0.45rem 0.65rem;
+        font-size: 0.82rem;
+        line-height: 1;
       }
 
       .brand-title {

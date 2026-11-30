@@ -16,9 +16,11 @@ describe('HomeComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('adoção responsável');
+    expect(el.querySelector('a[href="/sobre"]')).not.toBeNull();
     expect(el.querySelector('a[href="/adocao"]')).not.toBeNull();
     expect(el.querySelector('a[href="/doacoes"]')).not.toBeNull();
-    expect(el.querySelector('a[href="/sobre"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/adocao#feiras"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/galeria"]')).not.toBeNull();
     expect(el.querySelector('a[href="/contato"]')).not.toBeNull();
   });
 
