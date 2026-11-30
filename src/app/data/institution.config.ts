@@ -201,6 +201,8 @@ export function getAuthorizedGalleryMedia(
   config: InstitutionConfig,
   category?: GalleryCategory
 ): readonly GalleryMediaItem[] {
+  const availableAnimalIds = new Set(getAvailableAnimals(config).map((animal) => animal.id));
+
   return config.galleryMedia.filter((item) => {
     if (category && item.category !== category) {
       return false;
@@ -212,6 +214,12 @@ export function getAuthorizedGalleryMedia(
       return false;
     }
     if (!isLocalApprovedAsset(item.imageUrl) || !item.imageAlt.trim()) {
+      return false;
+    }
+    if (
+      item.category === 'available-animals' &&
+      (!item.relatedAnimalId || !availableAnimalIds.has(item.relatedAnimalId))
+    ) {
       return false;
     }
     return item.width > 0 && item.height > 0;

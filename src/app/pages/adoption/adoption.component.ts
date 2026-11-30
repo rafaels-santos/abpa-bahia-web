@@ -2,7 +2,11 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
-import { AnimalSpecies, INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
+import {
+  AnimalSpecies,
+  getAvailableAnimals,
+  INSTITUTION_CONFIG_TOKEN,
+} from '../../data/institution.config';
 
 type SpeciesFilter = 'Todos' | AnimalSpecies;
 
@@ -412,7 +416,7 @@ interface ChecklistItem {
 export class AdoptionComponent {
   private readonly config = inject(INSTITUTION_CONFIG_TOKEN);
 
-  readonly animals = this.config.adoptionAnimals;
+  readonly animals = getAvailableAnimals(this.config);
   readonly filterOptions: readonly SpeciesFilter[] = ['Todos', 'Cão', 'Gato'];
   readonly selectedFilter = signal<SpeciesFilter>('Todos');
 

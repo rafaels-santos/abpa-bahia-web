@@ -215,6 +215,46 @@ describe('INSTITUTION_CONFIG', () => {
             validatedBy: 'CMO',
           },
         },
+        {
+          id: 'med-animal-ok',
+          category: 'available-animals',
+          title: 'Foto da Mel',
+          caption: 'Animal disponível.',
+          imageUrl: 'assets/images/mel-extra.jpg',
+          imageAlt: 'Cadela Mel sorrindo',
+          width: 800,
+          height: 600,
+          reusableConsent: true,
+          consentReference: 'Autorização CMO 2026-11-30',
+          relatedAnimalId: 'ani-1',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
+          id: 'med-animal-unavailable',
+          category: 'available-animals',
+          title: 'Foto do Thor indisponível',
+          caption: 'Não deve aparecer.',
+          imageUrl: 'assets/images/thor-extra.jpg',
+          imageAlt: 'Cão Thor',
+          width: 800,
+          height: 600,
+          reusableConsent: true,
+          consentReference: 'Autorização CMO 2026-11-30',
+          relatedAnimalId: 'ani-2',
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
       ],
     };
 
@@ -222,6 +262,6 @@ describe('INSTITUTION_CONFIG', () => {
     expect(getConfirmedActions(sample)[0].publicLocation).toBeNull();
     expect(getActiveEvents(sample, now).map((e) => e.id)).toEqual(['evt-active']);
     expect(getAvailableAnimals(sample).map((a) => a.id)).toEqual(['ani-1']);
-    expect(getAuthorizedGalleryMedia(sample).map((m) => m.id)).toEqual(['med-ok']);
+    expect(getAuthorizedGalleryMedia(sample).map((m) => m.id)).toEqual(['med-ok', 'med-animal-ok']);
   });
 });

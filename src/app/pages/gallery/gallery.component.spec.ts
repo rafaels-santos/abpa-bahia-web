@@ -131,5 +131,6 @@ describe('GalleryComponent', () => {
     expect(imgs[0].getAttribute('alt')).toBe('Cuidados matinais com cães');
     expect(imgs[0].getAttribute('width')).toBe('800');
     expect(imgs[0].getAttribute('height')).toBe('600');
+    expect(el.querySelectorAll('.section-muted').length).toBe(3);
   });
 });

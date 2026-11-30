@@ -150,10 +150,6 @@ interface ContactTopicGuide {
         gap: 0.5rem;
       }
 
-      .visiting-note {
-        font-size: 0.9rem;
-      }
-
       .social-list {
         list-style: none;
         display: flex;

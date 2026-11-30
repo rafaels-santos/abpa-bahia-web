@@ -25,7 +25,7 @@ import {
       subtitle="Espaço reservado para registros visuais autorizados, agenda em locais públicos confirmados e ações da ABPA Bahia, preservando a segurança do abrigo."
     />
 
-    <section class="section section-alt" aria-label="Navegação por categorias da galeria">
+    <section class="section section-muted" aria-label="Navegação por categorias da galeria">
       <div class="container">
         <nav class="gallery-anchors" aria-label="Categorias da galeria">
           <a href="#cotidiano" class="btn btn-outline">Cotidiano do abrigo</a>
@@ -90,7 +90,7 @@ import {
       </div>
     </section>
 
-    <section id="feiras-eventos" class="section section-alt" aria-labelledby="feiras-title">
+    <section id="feiras-eventos" class="section section-muted" aria-labelledby="feiras-title">
       <div class="container">
         <div class="section-heading">
           <span class="eyebrow">Agenda pública</span>
@@ -227,7 +227,7 @@ import {
       </div>
     </section>
 
-    <section id="acoes" class="section section-alt" aria-labelledby="acoes-title">
+    <section id="acoes" class="section section-muted" aria-labelledby="acoes-title">
       <div class="container">
         <div class="section-heading">
           <span class="eyebrow">Atuação institucional</span>
@@ -348,12 +348,24 @@ import {
 
       .location-line {
         font-size: 0.94rem;
-        color: var(--color-ink);
+        color: var(--text-primary);
       }
 
       .meta-line {
         font-size: 0.85rem;
-        color: var(--color-ink-muted);
+        color: var(--text-secondary);
+      }
+
+      .pill {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        background: var(--surface-tint);
+        border: 1px solid var(--border-subtle);
+        color: var(--brand-primary);
+        font-size: 0.84rem;
+        font-weight: 700;
       }
 
       .notice-action {

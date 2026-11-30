@@ -131,5 +131,11 @@ describe('AdoptionComponent', () => {
       expect(el.textContent).toContain('Caju');
       expect(el.textContent).not.toContain('Sol');
     });
+
+    it('deve omitir animais marcados como indisponíveis (available: false)', () => {
+      const fixture = TestBed.createComponent(AdoptionComponent);
+      const component = fixture.componentInstance;
+      expect(component.animals.every((a) => a.available !== false)).toBe(true);
+    });
   });
 });
