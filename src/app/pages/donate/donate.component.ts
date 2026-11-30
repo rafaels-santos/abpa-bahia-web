@@ -45,6 +45,29 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
           </article>
         }
 
+        @if (hasPixKey) {
+          <article class="card donate-card pix-card">
+            <h3>Chave PIX divulgada no Instagram oficial</h3>
+            <p>
+              Chave divulgada pela ABPA Bahia no Instagram oficial. Confira a publicação de origem
+              antes de qualquer transferência.
+            </p>
+            <div class="pix-box">
+              <code class="pix-key">{{ config.donation.pixKey }}</code>
+            </div>
+            <p class="pix-source">
+              <a
+                [href]="config.donation.pixSourceUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-link"
+              >
+                Ver publicação de origem no Instagram &rarr;
+              </a>
+            </p>
+          </article>
+        }
+
         @if (hasBankDetails) {
           <div class="grid-2">
             <article class="card donate-card">
@@ -140,8 +163,23 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
         gap: 0.9rem;
       }
 
-      .recurring-card {
+      .recurring-card,
+      .pix-card {
         margin-bottom: 1.5rem;
+      }
+
+      .pix-box {
+        background: var(--surface-tint);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem 1rem;
+      }
+
+      .pix-key {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.98rem;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
       }
 
       .bank-list {
@@ -195,5 +233,11 @@ export class DonateComponent {
   get hasRecurringSupport(): boolean {
     const url = this.config.donation.recurringSupportUrl;
     return Boolean(url && isSafePublicUrl(url));
+  }
+
+  get hasPixKey(): boolean {
+    const key = this.config.donation.pixKey?.trim();
+    const sourceUrl = this.config.donation.pixSourceUrl;
+    return Boolean(key && sourceUrl && isSafePublicUrl(sourceUrl));
   }
 }

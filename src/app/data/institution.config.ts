@@ -95,6 +95,7 @@ export interface VerifiedChannels {
 
 export interface VerifiedDonationConfig {
   pixKey: string | null;
+  pixSourceUrl: string | null;
   pixKeyType: string | null;
   accountHolder: string | null;
   cnpj: string | null;
@@ -272,7 +273,8 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
     ],
   },
   donation: {
-    pixKey: null,
+    pixKey: 'dindodinda@abpabahia.org.br',
+    pixSourceUrl: 'https://www.instagram.com/abpabahia/p/Dap0v70DMrn/',
     pixKeyType: null,
     accountHolder: null,
     cnpj: null,

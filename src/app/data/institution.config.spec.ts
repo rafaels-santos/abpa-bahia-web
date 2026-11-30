@@ -11,7 +11,12 @@ import {
 describe('INSTITUTION_CONFIG', () => {
   it('keeps unverified institutional data and shelter address fields absent by default while exposing CMO-verified facts, events, Instagram, and Apoia.se', () => {
     expect(INSTITUTION_CONFIG.analytics.enabled).toBe(false);
-    expect(INSTITUTION_CONFIG.donation.pixKey).toBeNull();
+    expect(INSTITUTION_CONFIG.donation.pixKey).toBe('dindodinda@abpabahia.org.br');
+    expect(INSTITUTION_CONFIG.donation.pixSourceUrl).toBe(
+      'https://www.instagram.com/abpabahia/p/Dap0v70DMrn/'
+    );
+    expect(INSTITUTION_CONFIG.donation.pixKeyType).toBeNull();
+    expect(INSTITUTION_CONFIG.donation.accountHolder).toBeNull();
     expect(INSTITUTION_CONFIG.donation.recurringSupportUrl).toBe('https://apoia.se/abpa');
     expect(INSTITUTION_CONFIG.channels.email).toBeNull();
     expect(INSTITUTION_CONFIG.channels.socialLinks).toEqual([
