@@ -28,8 +28,8 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               </div>
             </div>
             <p class="brand-desc">
-              {{ config.fullName }}. Espaço informativo dedicado à proteção animal, adoção
-              responsável e apoio transparente à causa em Salvador.
+              {{ config.fullName }}. Espaço informativo com orientações gerais sobre adoção
+              responsável e transparência sobre dados institucionais pendentes.
             </p>
           </div>
 
@@ -71,16 +71,16 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               </ul>
             } @else {
               <p class="pending-copy">
-                Endereço, telefone, e-mail, redes sociais e chave PIX estão em validação oficial
-                com a diretoria antes da publicação neste site.
+                Endereço, telefone, e-mail, redes sociais e chave PIX não estão publicados neste
+                site enquanto não houver confirmação institucional verificável.
               </p>
-              <a routerLink="/contato" class="footer-cta">Ver orientações de contato</a>
+              <a routerLink="/contato" class="footer-cta">Ver status dos canais</a>
             }
           </div>
         </div>
 
         <div class="footer-bottom">
-          <p>&copy; {{ currentYear }} {{ config.shortName }}. Conteúdo institucional em revisão.</p>
+          <p>&copy; {{ currentYear }} {{ config.shortName }}. Conteúdo informativo — dados institucionais pendentes de confirmação.</p>
           <p>Este site não utiliza rastreamento de cliques nem coleta automática de dados pessoais.</p>
         </div>
       </div>

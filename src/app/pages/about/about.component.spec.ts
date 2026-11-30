@@ -18,7 +18,9 @@ describe('AboutComponent', () => {
     const text = el.textContent ?? '';
 
     expect(el.querySelector('h1')?.textContent).toContain('Sobre a ABPA Bahia');
-    expect(text).toContain('Dados institucionais em validação');
+    expect(text).toContain('Informações pendentes de validação institucional');
+    expect(text).toContain('Referências gerais');
+    expect(text).not.toContain('serão incorporados');
     expect(text).not.toContain('400 cães e gatos');
     expect(text).not.toContain('1939');
     expect(text).not.toContain('100% dos nossos abrigados');

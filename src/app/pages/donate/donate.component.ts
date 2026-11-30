@@ -13,17 +13,17 @@ type CopyStatus = 'idle' | 'copied' | 'error';
     <app-page-header
       eyebrow="Como ajudar"
       title="Apoie a proteção animal com segurança"
-      subtitle="Conheça as formas de contribuir e acompanhe a publicação dos dados financeiros oficialmente confirmados pela ABPA Bahia."
+      subtitle="Situação atual dos dados financeiros neste site e referências gerais sobre formas de apoio."
     />
 
     <section class="section" aria-labelledby="financial-title">
       <div class="container">
         <div class="section-heading">
           <span class="eyebrow">Contribuição financeira</span>
-          <h2 id="financial-title">PIX e dados bancários oficiais</h2>
+          <h2 id="financial-title">PIX e dados bancários</h2>
           <p>
-            Para proteger quem doa contra chaves desatualizadas ou golpes, exibimos somente dados
-            financeiros confirmados diretamente pela diretoria da instituição.
+            Para proteger quem doa contra chaves desatualizadas ou golpes, este site exibe dados
+            financeiros apenas quando há confirmação institucional verificável.
           </p>
         </div>
 
@@ -99,8 +99,8 @@ type CopyStatus = 'idle' | 'copied' | 'error';
           </div>
         } @else {
           <app-status-notice
-            title="Chave PIX e dados bancários em validação oficial"
-            message="Os dados financeiros anteriores foram removidos até confirmação formal da diretoria da ABPA Bahia — inclusive porque o domínio antigo de e-mail não oferece garantia verificável de titularidade. Não realize transferências para chaves enviadas por terceiros sem confirmação oficial."
+            title="Chave PIX e dados bancários não disponíveis neste site"
+            message="Os dados financeiros anteriores foram removidos por não possuírem confirmação institucional verificável — inclusive porque o domínio antigo de e-mail não oferece garantia de titularidade. Não realize transferências para chaves enviadas por terceiros sem confirmação em canal oficial."
           >
             <div class="notice-actions">
               <a routerLink="/contato" class="btn btn-primary">Ver status dos canais oficiais</a>
@@ -113,11 +113,11 @@ type CopyStatus = 'idle' | 'copied' | 'error';
     <section class="section section-muted" aria-labelledby="other-ways-title">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Outras formas de apoio</span>
-          <h2 id="other-ways-title">Ajudar vai além de contribuições financeiras</h2>
+          <span class="eyebrow">Referências gerais de apoio</span>
+          <h2 id="other-ways-title">Outras formas comuns de apoiar a causa animal</h2>
           <p>
-            Quando os canais oficiais forem confirmados, você também poderá combinar outras formas
-            práticas de apoio com a equipe.
+            As possibilidades abaixo são orientações gerais. Os itens aceitos, necessidades atuais e
+            regras de participação na ABPA Bahia dependem de confirmação institucional direta.
           </p>
         </div>
 
@@ -125,32 +125,33 @@ type CopyStatus = 'idle' | 'copied' | 'error';
           <article class="card way-card">
             <h3>Ração e insumos</h3>
             <p>
-              Ração para cães e gatos, produtos de limpeza, jornais, toalhas e medicamentos dentro
-              da validade ajudam na rotina de cuidado. A entrega deve ser combinada previamente pelo
-              canal oficial.
+              Doações materiais costumam incluir ração para cães e gatos, itens de higiene e
+              medicamentos dentro da validade — sempre confirmando previamente necessidades e local
+              autorizado de entrega.
             </p>
           </article>
 
           <article class="card way-card">
             <h3>Voluntariado</h3>
             <p>
-              Apoio presencial em cuidados, socialização, transporte solidário ou suporte em ações
-              de comunicação e eventos de adoção, conforme a necessidade da equipe.
+              Organizações de proteção animal frequentemente contam com apoio voluntário em
+              atividades presenciais, transporte solidário ou comunicação, conforme critérios
+              definidos por cada instituição.
             </p>
           </article>
 
           <article class="card way-card">
             <h3>Divulgação responsável</h3>
             <p>
-              Compartilhar informações verificadas sobre guarda responsável e campanhas oficiais
-              amplia o alcance da causa sem custo financeiro.
+              Compartilhar conteúdos educativos sobre guarda responsável e campanhas de fontes
+              confirmadas ajuda a evitar desinformação e golpes.
             </p>
           </article>
         </div>
 
         <div class="bottom-cta">
-          <a routerLink="/adocao" class="btn btn-outline">Conhecer a adoção responsável</a>
-          <a routerLink="/contato" class="text-link">Ver o que preparar para entrar em contato &rarr;</a>
+          <a routerLink="/adocao" class="btn btn-outline">Ver orientações de adoção</a>
+          <a routerLink="/contato" class="text-link">Ver guia geral de preparo para contato &rarr;</a>
         </div>
       </div>
     </section>

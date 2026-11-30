@@ -11,53 +11,62 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
     <app-page-header
       eyebrow="Quem somos"
       title="Sobre a ABPA Bahia"
-      subtitle="Proteção animal, cuidado responsável e transparência com quem apoia a causa em Salvador."
+      subtitle="Identificação institucional e status atual de validação das informações neste site."
     />
 
     <section class="section" aria-labelledby="mission-title">
       <div class="container">
         <div class="about-intro">
           <div class="section-heading">
-            <span class="eyebrow">Nossa atuação</span>
+            <span class="eyebrow">Identificação</span>
             <h2 id="mission-title">{{ config.fullName }}</h2>
             <p>
-              A {{ config.shortName }} dedica-se à defesa e ao cuidado de cães e gatos em situação de
-              abandono ou vulnerabilidade em {{ config.region }}. Nosso propósito é conectar pessoas
-              dispostas a adotar ou apoiar a causa com informações claras, acolhedoras e confiáveis.
+              Este espaço reúne informações de referência sobre proteção animal para visitantes em
+              {{ config.region }} interessados em adoção responsável e apoio à causa. Detalhes
+              operacionais, estrutura física e histórico documental da {{ config.shortName }} só
+              devem constar aqui quando validados pela instituição.
             </p>
           </div>
         </div>
 
+        <div class="section-heading">
+          <span class="eyebrow">Referências gerais</span>
+          <h2>Princípios amplamente adotados na proteção animal</h2>
+          <p>
+            Os pontos abaixo resumem boas práticas gerais de bem-estar animal — não descrevem
+            serviços específicos ou capacidade operacional atual da instituição.
+          </p>
+        </div>
+
         <div class="grid-4">
           <article class="card principle-card">
-            <h3>Acolhimento digno</h3>
+            <h3>Bem-estar e respeito</h3>
             <p>
-              Oferecer abrigo seguro, alimentação adequada e ambiente respeitoso para animais em
-              recuperação.
+              Cuidado voltado a ambiente seguro, alimentação apropriada e tratamento respeitoso a
+              cães e gatos.
             </p>
           </article>
 
           <article class="card principle-card">
-            <h3>Cuidado com a saúde</h3>
+            <h3>Saúde preventiva</h3>
             <p>
-              Priorizar acompanhamento veterinário, prevenção de doenças e controle populacional
-              conforme a condição de cada animal.
+              Atenção à vacinação, acompanhamento veterinário e controle populacional responsável.
             </p>
           </article>
 
           <article class="card principle-card">
-            <h3>Adoção responsável</h3>
+            <h3>Adoção consciente</h3>
             <p>
-              Orientar adotantes sobre rotina, segurança doméstica e guarda responsável antes da
-              chegada do animal ao novo lar.
+              Planejamento prévio sobre rotina, segurança doméstica e compromisso de longo prazo
+              antes da chegada de um animal.
             </p>
           </article>
 
           <article class="card principle-card">
-            <h3>Mobilização comunitária</h3>
+            <h3>Transparência</h3>
             <p>
-              Estimular a participação da comunidade com transparência sobre necessidades reais,
-              voluntariado e formas seguras de apoio.
+              Divulgação responsável apenas de dados, números, canais e imagens com fonte e
+              autorização verificáveis.
             </p>
           </article>
         </div>
@@ -68,27 +77,27 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
       <div class="container">
         <div class="section-heading">
           <span class="eyebrow">Transparência</span>
-          <h2 id="transparency-title">Dados institucionais em validação</h2>
+          <h2 id="transparency-title">Informações pendentes de validação institucional</h2>
           <p>
-            Publicamos apenas informações com fonte confirmada pela diretoria. Os itens abaixo serão
-            incorporados assim que formalmente validados pela instituição:
+            Para não apresentar dados desatualizados ou sem fonte oficial, os itens abaixo não estão
+            publicados nesta versão:
           </p>
         </div>
 
         <app-status-notice
-          title="O que será publicado após confirmação oficial"
-          message="Optamos por não exibir estatísticas antigas, histórico detalhado sem documento de referência, CNPJ ou contas bancárias sem validação direta da diretoria atual."
+          title="Conteúdos aguardando confirmação formal"
+          message="Optamos por omitir estatísticas sem comprovação, histórico detalhado sem documento de referência, CNPJ, endereço de abrigo e dados bancários sem validação direta da instituição."
         >
           <ul class="pending-list">
             <li>Histórico institucional revisado e documentação oficial (estatuto e CNPJ).</li>
-            <li>Situação atual do abrigo, capacidade de acolhimento e orientações de visitação.</li>
-            <li>Relatórios de prestação de contas e fotos reais autorizadas pela equipe.</li>
+            <li>Informações atualizadas sobre abrigo, estrutura e política de visitação.</li>
+            <li>Relatórios de prestação de contas e fotografias reais autorizadas.</li>
           </ul>
         </app-status-notice>
 
         <div class="next-steps">
-          <a routerLink="/adocao" class="btn btn-primary">Ver processo de adoção</a>
-          <a routerLink="/doacoes" class="btn btn-outline">Ver formas de apoiar</a>
+          <a routerLink="/adocao" class="btn btn-primary">Ver orientações de adoção</a>
+          <a routerLink="/doacoes" class="btn btn-outline">Ver orientações sobre doações</a>
           <a routerLink="/contato" class="text-link">Consultar status de contato &rarr;</a>
         </div>
       </div>
@@ -97,7 +106,7 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
   styles: [
     `
       .about-intro {
-        margin-bottom: 1rem;
+        margin-bottom: 1.5rem;
       }
 
       .principle-card {

@@ -36,5 +36,7 @@ describe('HomeComponent', () => {
     expect(text).not.toContain('~400');
     expect(text).not.toContain('1939');
     expect(text).not.toContain('dindodinda@abpabahia.org.br');
+    expect(text).not.toContain('serão publicadas');
+    expect(text).not.toContain('serão publicados');
   });
 });

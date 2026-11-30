@@ -24,7 +24,9 @@ describe('DonateComponent', () => {
       const el = fixture.nativeElement as HTMLElement;
       const text = el.textContent ?? '';
 
-      expect(text).toContain('Chave PIX e dados bancários em validação oficial');
+      expect(text).toContain('Chave PIX e dados bancários não disponíveis neste site');
+      expect(text).toContain('orientações gerais');
+      expect(text).not.toContain('você também poderá combinar');
       expect(el.querySelector('.btn-copy')).toBeNull();
       expect(text).not.toContain('dindodinda@abpabahia.org.br');
       expect(text).not.toContain('13.974.795/0001-52');

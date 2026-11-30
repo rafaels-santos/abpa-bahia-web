@@ -25,7 +25,8 @@ describe('ContactComponent', () => {
 
       expect(el.querySelector('form')).toBeNull();
       expect(el.querySelector('.map-placeholder')).toBeNull();
-      expect(text).toContain('Canais oficiais em confirmação');
+      expect(text).toContain('Canais oficiais ainda não publicados neste site');
+      expect(text).not.toContain('serão exibidos aqui');
       expect(text).not.toContain('Abrir no Google Maps');
       expect(text).not.toContain('3346-6321');
       expect(text).not.toContain('contato@abpabahia.org.br');

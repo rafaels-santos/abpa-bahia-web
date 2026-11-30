@@ -19,19 +19,20 @@ interface ContactTopicGuide {
   imports: [RouterLink, PageHeaderComponent, StatusNoticeComponent],
   template: `
     <app-page-header
-      eyebrow="Atendimento"
+      eyebrow="Canais e orientações"
       title="Contato"
-      subtitle="Consulte o status dos canais oficiais da ABPA Bahia e veja como preparar sua mensagem."
+      subtitle="Situação atual dos canais institucionais neste site e sugestões gerais do que organizar antes de um contato."
     />
 
     <section class="section" aria-labelledby="channels-title">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Canais oficiais</span>
-          <h2 id="channels-title">Onde falar com a ABPA Bahia</h2>
+          <span class="eyebrow">Canais institucionais</span>
+          <h2 id="channels-title">Status dos canais de contato</h2>
           <p>
-            Publicamos apenas meios de contato e orientações de visitação verificados diretamente
-            com a instituição. Este site não possui formulário com envio automático para servidor.
+            Este site exibe meios de contato e orientações de visitação somente quando há
+            confirmação institucional verificável. Não há formulário com envio automático para
+            servidor nem mapa ilustrativo.
           </p>
         </div>
 
@@ -101,12 +102,12 @@ interface ContactTopicGuide {
           </div>
         } @else {
           <app-status-notice
-            title="Canais oficiais em confirmação com a diretoria"
-            message="Atuação em Salvador – BA. Para evitar direcionamento incorreto ou promessa de resposta inexistente, removemos o formulário simulado, o mapa ilustrativo e os contatos sem confirmação direta. Assim que a diretoria validar e-mail, telefone/WhatsApp, redes sociais e orientações de visitação, eles serão exibidos aqui."
+            title="Canais oficiais ainda não publicados neste site"
+            message="Referência regional: Salvador – BA. Para evitar direcionamento incorreto ou falsa expectativa de resposta, removemos o formulário simulado, o mapa ilustrativo e os contatos sem confirmação institucional verificada."
           >
             <div class="status-links">
-              <a routerLink="/adocao" class="text-link">Ver guia de adoção responsável</a>
-              <a routerLink="/doacoes" class="text-link">Ver orientações de doação</a>
+              <a routerLink="/adocao" class="text-link">Ver guia geral de adoção</a>
+              <a routerLink="/doacoes" class="text-link">Ver orientações sobre doações</a>
             </div>
           </app-status-notice>
         }
@@ -116,15 +117,16 @@ interface ContactTopicGuide {
     <section class="section section-muted" aria-labelledby="prep-title">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Guia de atendimento</span>
-          <h2 id="prep-title">O que preparar antes de falar com a equipe</h2>
+          <span class="eyebrow">Guia geral de preparação</span>
+          <h2 id="prep-title">Informações úteis para organizar antes de um contato</h2>
           <p>
-            Selecione o assunto para ver quais informações ajudam a agilizar o atendimento assim que
-            os canais oficiais forem publicados.
+            Sugestões gerais por assunto para ajudar você a separar dados relevantes ao buscar um
+            canal oficial. Os procedimentos reais de atendimento da ABPA Bahia dependem de
+            confirmação institucional.
           </p>
         </div>
 
-        <div class="topic-tabs" role="group" aria-label="Escolher assunto de contato">
+        <div class="topic-tabs" role="group" aria-label="Escolher assunto de orientação">
           @for (topic of topics; track topic.id) {
             <button
               type="button"
@@ -230,45 +232,45 @@ export class ContactComponent {
       id: 'adocao',
       label: 'Adoção',
       heading: 'Interesse em adotar um cão ou gato',
-      intro: 'Ter estes detalhes em mãos facilita a conversa com a equipe de adoção:',
+      intro: 'Em geral, vale separar estas informações ao consultar um canal oficial de adoção:',
       tips: [
         'Bairro ou cidade onde mora e tipo de residência (casa ou apartamento).',
-        'Se há telas de proteção nas janelas (essencial para gatos) ou portões seguros.',
-        'Se já convivem outros animais ou crianças na casa.',
-        'Rotina diária disponível para cuidados, passeios e período de adaptação.',
+        'Condições de segurança do local, como telas em janelas ou portões fechados.',
+        'Se já convivem outros animais ou crianças na residência.',
+        'Rotina diária disponível para cuidados, passeios e adaptação.',
       ],
     },
     {
       id: 'doacoes',
       label: 'Doações e insumos',
-      heading: 'Entrega de ração, medicamentos ou apoio financeiro',
-      intro: 'Combine sempre pelo canal oficial antes de se deslocar ou transferir valores:',
+      heading: 'Doação de ração, insumos ou apoio financeiro',
+      intro: 'Orientações gerais de segurança antes de se deslocar ou transferir valores:',
       tips: [
-        'Informe quais itens deseja doar (tipo de ração, insumos de limpeza ou medicamentos dentro da validade).',
-        'Confirme previamente o local e horário autorizados para entrega presencial.',
-        'Para apoio financeiro, confira sempre a titularidade oficial antes de concluir o PIX ou transferência.',
+        'Liste quais itens pretende doar e confirme se há demanda atual para eles.',
+        'Verifique previamente local e horário autorizados antes de levar doações presenciais.',
+        'Para contribuições financeiras, confirme sempre a titularidade em canal oficial.',
       ],
     },
     {
       id: 'voluntariado',
       label: 'Voluntariado',
-      heading: 'Como participar como voluntário',
-      intro: 'Compartilhe como você pode contribuir para facilitar a organização das escalas:',
+      heading: 'Interesse em atuar como voluntário',
+      intro: 'Informações que costumam ser úteis ao consultar oportunidades de voluntariado:',
       tips: [
-        'Dias e horários em que possui disponibilidade regular.',
-        'Área em que prefere ajudar (cuidados presenciais, transporte solidário, fotografia ou apoio em eventos).',
+        'Dias e horários em que possui disponibilidade.',
+        'Atividades em que gostaria de colaborar (cuidados, transporte, comunicação ou eventos).',
         'Experiência prévia com cães ou gatos, caso possua.',
       ],
     },
     {
       id: 'geral',
       label: 'Outros assuntos',
-      heading: 'Parcerias, imprensa ou dúvidas institucionais',
-      intro: 'Descreva seu objetivo de forma direta para encaminhamento à diretoria:',
+      heading: 'Parcerias, imprensa ou dúvidas gerais',
+      intro: 'Para tornar a comunicação mais objetiva ao procurar um canal oficial:',
       tips: [
         'Nome completo e organização ou projeto que representa, se aplicável.',
-        'Resumo objetivo da proposta ou dúvida.',
-        'Melhor canal e horário para retorno pela equipe.',
+        'Resumo claro da proposta ou dúvida.',
+        'Melhor forma e horário para retorno.',
       ],
     },
   ];

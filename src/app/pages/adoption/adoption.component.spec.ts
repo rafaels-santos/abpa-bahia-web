@@ -16,19 +16,24 @@ describe('AdoptionComponent', () => {
       }).compileComponents();
     });
 
-    it('deve exibir estado honesto sem perfis fictícios e sem filtros inativos', () => {
+    it('deve exibir estado honesto sem perfis fictícios, sem filtros inativos e sem afirmar procedimentos ou promessas da instituição', () => {
       const fixture = TestBed.createComponent(AdoptionComponent);
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
       const text = el.textContent ?? '';
 
-      expect(text).toContain('Perfis reais em preparação');
+      expect(text).toContain('Nenhum perfil publicado neste site');
+      expect(text).toContain('orientações gerais de guarda responsável');
       expect(el.querySelectorAll('.animal-card').length).toBe(0);
       expect(el.querySelectorAll('.filter-btn').length).toBe(0);
       expect(text).not.toContain('Caramelo');
       expect(text).not.toContain('Mia');
       expect(text).not.toContain('Bidu');
+      expect(text).not.toContain('termo de guarda');
+      expect(text).not.toContain('agenda o encontro');
+      expect(text).not.toContain('garantir o bem-estar');
+      expect(text).not.toContain('aparecerá aqui');
     });
 
     it('deve atualizar o checklist local de preparo para adoção e permitir limpar marcações', () => {
@@ -51,7 +56,7 @@ describe('AdoptionComponent', () => {
       checkboxes[4].click();
       fixture.detectChanges();
       expect(el.querySelector('.progress-count')?.textContent).toContain('5 de 5');
-      expect(el.querySelector('.progress-message')?.textContent).toContain('ótima base');
+      expect(el.querySelector('.progress-message')?.textContent).toContain('boa base');
 
       const resetButton = el.querySelector<HTMLButtonElement>('.btn-reset');
       expect(resetButton).not.toBeNull();

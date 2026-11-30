@@ -18,7 +18,8 @@ describe('FooterComponent', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('em validação oficial');
+    expect(text).toContain('não estão publicados neste site');
+    expect(text).not.toContain('serão publicados');
     expect(text).not.toContain('dindodinda@abpabahia.org.br');
     expect(text).not.toContain('3346-6321');
     expect(text).not.toContain('Marques de Olinda');

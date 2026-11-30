@@ -11,17 +11,17 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="hero-eyebrow">{{ config.shortName }} • {{ config.region }}</p>
-          <h1 id="hero-title">Cuidado, acolhimento e adoção responsável na Bahia</h1>
+          <h1 id="hero-title">Acolhimento, cuidado e adoção responsável</h1>
           <p class="hero-lead">
-            A {{ config.fullName }} atua pela proteção e bem-estar de cães e gatos. Aqui você
-            encontra orientações claras para se preparar para adotar, conhecer formas de apoio e
-            acompanhar a atualização dos nossos canais oficiais.
+            Espaço informativo da {{ config.fullName }}. Consulte orientações gerais de preparo para
+            adoção, caminhos sobre como apoiar a causa e o status atual dos dados institucionais
+            neste site.
           </p>
           <div class="hero-actions">
             <a routerLink="/adocao" class="btn btn-accent">Quero adotar</a>
             <a routerLink="/doacoes" class="btn btn-ghost-dark">Como ajudar</a>
           </div>
-          <a routerLink="/sobre" class="hero-secondary-link">Conhecer a instituição &rarr;</a>
+          <a routerLink="/sobre" class="hero-secondary-link">Sobre a instituição &rarr;</a>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
@@ -33,7 +33,6 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               d="M40 278C96 232 164 222 232 240C286 254 338 242 380 218V296C380 304 373 310 365 310H55C47 310 40 304 40 296V278Z"
               fill="#2E6444"
             />
-            <!-- Casa acolhedora estilizada -->
             <path d="M126 164L210 102L294 164V268H126V164Z" fill="#FAF8F4" />
             <path
               d="M110 168L210 92L310 168"
@@ -42,12 +41,10 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               stroke-linecap="round"
               stroke-linejoin="round"
             />
-            <!-- Coração central -->
             <path
               d="M210 174C210 174 184 156 184 139C184 129 192 122 201 122C206 122 210 126 210 129C210 126 214 122 219 122C228 122 236 129 236 139C236 156 210 174 210 174Z"
               fill="#B84A14"
             />
-            <!-- Silhueta de cão (esquerda) -->
             <circle cx="164" cy="212" r="20" fill="#1F6B3B" />
             <ellipse cx="148" cy="210" rx="7" ry="14" fill="#173322" />
             <ellipse cx="180" cy="210" rx="7" ry="14" fill="#173322" />
@@ -55,7 +52,6 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
             <circle cx="158" cy="209" r="2.5" fill="#FAF8F4" />
             <circle cx="170" cy="209" r="2.5" fill="#FAF8F4" />
             <ellipse cx="164" cy="216" rx="4" ry="3" fill="#FAF8F4" />
-            <!-- Silhueta de gato (direita) -->
             <path d="M236 196L244 212H230L236 196Z" fill="#B84A14" />
             <path d="M268 196L274 212H260L268 196Z" fill="#B84A14" />
             <circle cx="252" cy="218" r="18" fill="#B84A14" />
@@ -70,8 +66,8 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
             />
           </svg>
           <p class="visual-caption">
-            Ilustração institucional — fotos reais dos animais serão publicadas após curadoria e
-            autorização da equipe.
+            Ilustração decorativa — fotografias de animais só devem ser exibidas com acervo e
+            autorização institucional confirmados.
           </p>
         </div>
       </div>
@@ -81,10 +77,10 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
       <div class="container">
         <div class="section-heading">
           <span class="eyebrow">Caminhos claros</span>
-          <h2 id="paths-title">Como você pode participar hoje</h2>
+          <h2 id="paths-title">Por onde começar</h2>
           <p>
-            Escolha o objetivo que faz mais sentido para o seu momento. Cada página informa com
-            transparência o que já está disponível e o que aguarda confirmação oficial.
+            Escolha o tema que você procura. Cada página separa claramente orientações gerais do que
+            ainda depende de confirmação institucional.
           </p>
         </div>
 
@@ -93,28 +89,28 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
             <span class="path-tag">Adoção</span>
             <h3>Prepare-se para adotar</h3>
             <p>
-              Conheça as etapas da adoção responsável e use nosso checklist de preparo antes de
-              receber um cão ou gato em casa.
+              Consulte orientações gerais de guarda responsável e use o checklist local de preparo
+              antes de receber um cão ou gato em casa.
             </p>
             <a routerLink="/adocao" class="text-link">Ir para Adoção &rarr;</a>
           </article>
 
           <article class="card path-card">
             <span class="path-tag accent">Apoio</span>
-            <h3>Formas seguras de doar</h3>
+            <h3>Doações e apoio seguro</h3>
             <p>
-              Veja como funcionará o apoio financeiro verificado, além de doação de insumos,
-              voluntariado e divulgação responsável.
+              Veja a situação atual dos dados financeiros neste site e referências gerais sobre
+              formas comuns de apoio à proteção animal.
             </p>
             <a routerLink="/doacoes" class="text-link">Ir para Doações &rarr;</a>
           </article>
 
           <article class="card path-card">
             <span class="path-tag">Contato</span>
-            <h3>Fale com a equipe</h3>
+            <h3>Canais e preparo</h3>
             <p>
-              Consulte o status dos canais oficiais de atendimento e veja quais informações separar
-              antes de entrar em contato.
+              Consulte a situação atual dos canais institucionais e veja sugestões gerais de
+              informações úteis para organizar antes de um contato.
             </p>
             <a routerLink="/contato" class="text-link">Ir para Contato &rarr;</a>
           </article>
@@ -125,50 +121,50 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
     <section class="section section-muted" aria-labelledby="pillars-title">
       <div class="container">
         <div class="section-heading centered">
-          <span class="eyebrow">Nosso compromisso</span>
-          <h2 id="pillars-title">Proteção animal com acolhimento e clareza</h2>
+          <span class="eyebrow">Critérios deste site</span>
+          <h2 id="pillars-title">Informações claras e sem promessas não verificadas</h2>
           <p>
-            Em vez de promessas genéricas ou números sem comprovação, organizamos este espaço em
-            torno de compromissos práticos para quem adota e para quem apoia.
+            Em vez de estatísticas sem fonte ou fluxos simulados, este espaço adota critérios
+            objetivos para respeitar quem visita.
           </p>
         </div>
 
         <div class="grid-3">
           <article class="card">
-            <h3>Acolhimento responsável</h3>
+            <h3>Sem jornadas simuladas</h3>
             <p>
-              Foco no bem-estar de cães e gatos em situação de vulnerabilidade, respeitando o tempo
-              de recuperação e adaptação de cada animal.
+              Perfis fictícios de animais, filtros sem efeito, formulários simulados e mapas
+              ilustrativos foram removidos.
             </p>
           </article>
 
           <article class="card">
-            <h3>Adoção consciente</h3>
+            <h3>Orientações bem identificadas</h3>
             <p>
-              Adotar é um compromisso de longo prazo. Orientamos cada família sobre segurança do
-              ambiente, rotina e cuidados veterinários contínuos.
+              Guias de preparo e checklists são apresentados como referências gerais, sem afirmar
+              regras ou documentos internos não confirmados.
             </p>
           </article>
 
           <article class="card">
-            <h3>Informação verificada</h3>
+            <h3>Somente dados verificados</h3>
             <p>
-              Perfis de animais, chave PIX, contas bancárias e contatos só serão exibidos neste site
-              após confirmação formal da diretoria da ABPA Bahia.
+              Perfis de animais, chave PIX, contas bancárias e canais de contato exigem confirmação
+              institucional antes de aparecerem aqui.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-label="Aviso de atualização institucional">
+    <section class="section" aria-label="Aviso de dados institucionais pendentes">
       <div class="container">
         <app-status-notice
-          title="Site em atualização com dados oficiais pendentes"
-          message="Para proteger doadores e adotantes contra informações desatualizadas ou canais não confirmados, removemos perfis fictícios, formulários simulados e dados bancários sem validação direta. Os canais oficiais da ABPA Bahia serão publicados assim que confirmados pela diretoria."
+          title="Dados institucionais ainda não confirmados neste site"
+          message="Para proteger visitantes contra informações desatualizadas ou canais sem confirmação, este site não exibe perfis fictícios, formulários simulados, chave PIX nem contatos sem validação institucional."
         >
           <div class="notice-actions">
-            <a routerLink="/sobre" class="text-link">Entenda a transparência institucional</a>
+            <a routerLink="/sobre" class="text-link">Ver detalhes sobre validação institucional</a>
             <a routerLink="/contato" class="text-link">Ver status dos canais</a>
           </div>
         </app-status-notice>

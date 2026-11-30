@@ -18,52 +18,53 @@ interface ChecklistItem {
   template: `
     <app-page-header
       eyebrow="Adoção responsável"
-      title="Adote com consciência e carinho"
-      subtitle="Entenda as etapas da adoção, prepare sua casa e acompanhe a publicação de perfis reais verificados pela equipe."
+      title="Orientações gerais para adotar com consciência"
+      subtitle="Referências práticas de guarda responsável e situação atual do catálogo neste site."
     />
 
     <section class="section" aria-labelledby="steps-title">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Como funciona</span>
-          <h2 id="steps-title">Etapas da adoção responsável</h2>
+          <span class="eyebrow">Guia geral</span>
+          <h2 id="steps-title">O que considerar antes de adotar</h2>
           <p>
-            A adoção é um encontro planejado para garantir o bem-estar do animal e a tranquilidade
-            da família adotante.
+            Os pontos abaixo são orientações gerais de guarda responsável — não representam etapas,
+            critérios ou documentos oficiais da ABPA Bahia, que dependem de confirmação
+            institucional.
           </p>
         </div>
 
         <ol class="steps-grid">
           <li class="card step-card">
             <span class="step-index" aria-hidden="true">1</span>
-            <h3>Preparação da casa</h3>
+            <h3>Segurança do ambiente</h3>
             <p>
-              Avalie rotina, segurança de janelas/portões, orçamento para cuidados veterinários e o
-              acordo de todos os moradores.
+              Avalie proteções como telas em janelas para gatos, portões fechados para cães e espaço
+              adequado com abrigo de sol e chuva.
             </p>
           </li>
           <li class="card step-card">
             <span class="step-index" aria-hidden="true">2</span>
-            <h3>Escolha orientada</h3>
+            <h3>Rotina e convivência</h3>
             <p>
-              Conheça o perfil real do animal nos canais oficiais, levando em conta porte, nível de
-              energia e necessidades específicas.
+              Considere o tempo diário disponível, a concordância de todos os moradores e a
+              convivência com crianças ou outros animais.
             </p>
           </li>
           <li class="card step-card">
             <span class="step-index" aria-hidden="true">3</span>
-            <h3>Conversa com a equipe</h3>
+            <h3>Cuidados contínuos</h3>
             <p>
-              A equipe de proteção tira dúvidas, confirma a compatibilidade com o ambiente e agenda
-              o encontro quando aplicável.
+              Planeje alimentação adequada, prevenção de doenças e acompanhamento veterinário ao
+              longo de toda a vida do animal.
             </p>
           </li>
           <li class="card step-card">
             <span class="step-index" aria-hidden="true">4</span>
-            <h3>Compromisso e adaptação</h3>
+            <h3>Tempo de adaptação</h3>
             <p>
-              Com o termo de guarda responsável assinado, inicia-se o período de adaptação com
-              paciência e acolhimento.
+              A chegada a um novo lar costuma exigir paciência, rotina previsível e atenção ao ritmo
+              de cada animal.
             </p>
           </li>
         </ol>
@@ -73,8 +74,8 @@ interface ChecklistItem {
     <section class="section section-muted" aria-labelledby="catalog-title">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Catálogo oficial</span>
-          <h2 id="catalog-title">Animais disponíveis para adoção</h2>
+          <span class="eyebrow">Disponibilidade</span>
+          <h2 id="catalog-title">Animais para adoção</h2>
         </div>
 
         @if (animals.length > 0) {
@@ -114,7 +115,7 @@ interface ChecklistItem {
                     </p>
                     <p class="animal-summary">{{ animal.summary }}</p>
                     <a routerLink="/contato" class="btn btn-primary animal-action">
-                      Saber como adotar {{ animal.name }}
+                      Consultar contato sobre {{ animal.name }}
                     </a>
                   </div>
                 </article>
@@ -127,12 +128,12 @@ interface ChecklistItem {
           }
         } @else {
           <app-status-notice
-            title="Perfis reais em preparação"
-            message="No momento, não há animais publicados neste site. Removemos os perfis ilustrativos anteriores para evitar informações fictícias — cada cão ou gato só aparecerá aqui após cadastro com foto autorizada e dados verificados pela equipe da ABPA Bahia."
+            title="Nenhum perfil publicado neste site"
+            message="Atualmente não há animais cadastrados nesta página. Perfis ilustrativos anteriores foram removidos porque animais só podem ser divulgados aqui com fotos, informações e autorização confirmadas pela instituição."
           >
             <div class="empty-actions">
               <a routerLink="/contato" class="btn btn-primary">Ver status dos canais de contato</a>
-              <a routerLink="/doacoes" class="btn btn-outline">Apoiar enquanto isso</a>
+              <a routerLink="/doacoes" class="btn btn-outline">Ver orientações sobre doações</a>
             </div>
           </app-status-notice>
         }
@@ -144,10 +145,11 @@ interface ChecklistItem {
         <div class="checklist-layout">
           <div class="section-heading">
             <span class="eyebrow">Autoavaliação local</span>
-            <h2 id="checklist-title">Você está pronto para adotar?</h2>
+            <h2 id="checklist-title">Checklist geral de preparo para adoção</h2>
             <p>
-              Use este guia prático para refletir antes da adoção. As marcações ficam apenas no seu
-              navegador e não são enviadas para nenhum servidor.
+              Use este guia prático para refletir antes de adotar. Trata-se de uma ferramenta geral
+              de apoio: as marcações ficam apenas no seu navegador e não são enviadas para nenhum
+              servidor.
             </p>
             <div class="checklist-progress card" aria-live="polite">
               <p class="progress-count">
@@ -446,7 +448,7 @@ export class AdoptionComponent {
     {
       id: 'compromisso',
       label: 'Compromisso de longo prazo',
-      detail: 'Cães e gatos podem viver mais de 15 anos e contam com você em todas as fases da vida.',
+      detail: 'Cães e gatos podem viver mais de 15 anos e precisam de cuidados em todas as fases da vida.',
     },
   ];
 
@@ -460,9 +462,9 @@ export class AdoptionComponent {
       return 'Marque os pontos que já fazem parte da sua realidade para avaliar o preparo.';
     }
     if (count < this.checklistItems.length) {
-      return 'Bom avanço. Vale revisar os itens ainda desmarcados antes de concluir uma adoção.';
+      return 'Bom avanço. Vale revisar os itens ainda desmarcados antes de decidir pela adoção.';
     }
-    return 'Todos os pontos essenciais foram considerados — ótima base para uma adoção responsável.';
+    return 'Todos os pontos deste guia geral foram marcados — uma boa base de reflexão antes de adotar.';
   });
 
   setFilter(option: SpeciesFilter): void {
