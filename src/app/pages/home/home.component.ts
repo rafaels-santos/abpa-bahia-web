@@ -163,8 +163,7 @@ import { RouterModule } from '@angular/router';
       background-size: cover;
       background-position: center;
       background-attachment: fixed; /* Parallax effect */
-      margin-top: -80px; /* Offset navbar height */
-      padding-top: 80px;
+      padding-top: 100px;
     }
 
     .hero-overlay {
