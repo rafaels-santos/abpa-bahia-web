@@ -102,6 +102,8 @@ export interface VerifiedDonationConfig {
   branch: string | null;
   accountNumber: string | null;
   internationalCode: string | null;
+  recurringSupportUrl: string | null;
+  recurringSupportLabel: string | null;
 }
 
 export interface AnalyticsPolicy {
@@ -261,7 +263,13 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
     phoneHref: null,
     whatsappDisplay: null,
     whatsappUrl: null,
-    socialLinks: [],
+    socialLinks: [
+      {
+        label: 'Instagram oficial',
+        url: 'https://www.instagram.com/abpabahia/',
+        handle: '@abpabahia',
+      },
+    ],
   },
   donation: {
     pixKey: null,
@@ -272,10 +280,88 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
     branch: null,
     accountNumber: null,
     internationalCode: null,
+    recurringSupportUrl: 'https://apoia.se/abpa',
+    recurringSupportLabel: 'Apoia.se — Campanha contínua ABPA Bahia',
   },
-  facts: [],
+  facts: [
+    {
+      id: 'fact-fundacao-1939',
+      title: 'Fundação em 1939 em Salvador',
+      summary: 'Pioneira na proteção e no bem-estar animal na Bahia desde 1939.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/',
+        publishedAt: null,
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+    {
+      id: 'fact-abrigo-sao-francisco',
+      title: 'Mantenedora do Abrigo São Francisco de Assis',
+      summary:
+        'Mantém o Abrigo São Francisco de Assis como refúgio de resgate e reabilitação, com endereço preservado e sem visitas espontâneas.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/',
+        publishedAt: null,
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+    {
+      id: 'fact-organizacao-comunitaria',
+      title: 'Organização sem fins lucrativos e sem repasse governamental contínuo',
+      summary:
+        'Mantida por contribuições de apoiadores e eventos parceiros, sem dotação governamental contínua.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/',
+        publishedAt: null,
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+  ],
   actions: [],
-  events: [],
+  events: [
+    {
+      id: 'evt-cobasi-2026-12-05',
+      title: 'Feira de Adoção — Cobasi Salvador Shopping',
+      dateLabel: '05/12/2026 (Sábado), 10h às 13h',
+      startsAt: '2026-12-05T10:00:00-03:00',
+      endsAt: '2026-12-05T13:00:00-03:00',
+      publicLocation: 'Cobasi — Salvador Shopping',
+      distinctFromShelter: true,
+      summary:
+        'Feira presencial de adoção em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/p/DgBJVb5BqZ-/',
+        publishedAt: '2026-11-21',
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+    {
+      id: 'evt-agromix-2026-12-12',
+      title: 'Feira de Adoção — Agromix Imbuí',
+      dateLabel: '12/12/2026 (Sábado), 10h às 13h',
+      startsAt: '2026-12-12T10:00:00-03:00',
+      endsAt: '2026-12-12T13:00:00-03:00',
+      publicLocation: 'Agromix — Unidade Imbuí',
+      distinctFromShelter: true,
+      summary:
+        'Feira presencial de adoção em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/p/DgPxh_0kSkt/',
+        publishedAt: '2026-11-27',
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+  ],
   adoptionAnimals: [],
   galleryMedia: [],
   analytics: {

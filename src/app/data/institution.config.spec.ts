@@ -9,16 +9,23 @@ import {
 } from './institution.config';
 
 describe('INSTITUTION_CONFIG', () => {
-  it('keeps unverified institutional data and shelter address fields absent by default', () => {
+  it('keeps unverified institutional data and shelter address fields absent by default while exposing CMO-verified facts, events, Instagram, and Apoia.se', () => {
     expect(INSTITUTION_CONFIG.analytics.enabled).toBe(false);
     expect(INSTITUTION_CONFIG.donation.pixKey).toBeNull();
+    expect(INSTITUTION_CONFIG.donation.recurringSupportUrl).toBe('https://apoia.se/abpa');
     expect(INSTITUTION_CONFIG.channels.email).toBeNull();
-    expect(INSTITUTION_CONFIG.channels.socialLinks).toEqual([]);
+    expect(INSTITUTION_CONFIG.channels.socialLinks).toEqual([
+      {
+        label: 'Instagram oficial',
+        url: 'https://www.instagram.com/abpabahia/',
+        handle: '@abpabahia',
+      },
+    ]);
     expect('address' in INSTITUTION_CONFIG.channels).toBe(false);
     expect('visitingNotes' in INSTITUTION_CONFIG.channels).toBe(false);
-    expect(INSTITUTION_CONFIG.facts).toEqual([]);
+    expect(INSTITUTION_CONFIG.facts.length).toBe(3);
     expect(INSTITUTION_CONFIG.actions).toEqual([]);
-    expect(INSTITUTION_CONFIG.events).toEqual([]);
+    expect(INSTITUTION_CONFIG.events.length).toBe(2);
     expect(INSTITUTION_CONFIG.adoptionAnimals).toEqual([]);
     expect(INSTITUTION_CONFIG.galleryMedia).toEqual([]);
   });

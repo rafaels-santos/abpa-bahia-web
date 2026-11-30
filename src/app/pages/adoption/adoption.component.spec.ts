@@ -23,8 +23,11 @@ describe('AdoptionComponent', () => {
       const el = fixture.nativeElement as HTMLElement;
       const text = el.textContent ?? '';
 
-      expect(text).toContain('Nenhum perfil publicado neste site');
+      expect(text).toContain('Nenhum perfil individual publicado neste site');
       expect(text).toContain('orientações gerais de guarda responsável');
+      expect(text).toContain('Feira de Adoção — Cobasi Salvador Shopping');
+      expect(text).toContain('Feira de Adoção — Agromix Imbuí');
+      expect(el.querySelector('#feiras')).not.toBeNull();
       expect(el.querySelectorAll('.animal-card').length).toBe(0);
       expect(el.querySelectorAll('.filter-btn').length).toBe(0);
       expect(text).not.toContain('Caramelo');

@@ -28,6 +28,10 @@ describe('DonateComponent', () => {
       expect(text).toContain('orientações gerais');
       expect(text).not.toContain('você também poderá combinar');
       expect(el.querySelector('.btn-copy')).toBeNull();
+      const apoiaLink = el.querySelector<HTMLAnchorElement>('a[href="https://apoia.se/abpa"]');
+      expect(apoiaLink).not.toBeNull();
+      expect(apoiaLink?.getAttribute('target')).toBe('_blank');
+      expect(apoiaLink?.getAttribute('rel')).toBe('noopener noreferrer');
       expect(text).not.toContain('dindodinda@abpabahia.org.br');
       expect(text).not.toContain('13.974.795/0001-52');
       expect(text).not.toContain('BR31 6074');
@@ -38,6 +42,7 @@ describe('DonateComponent', () => {
     const configWithVerifiedPix: InstitutionConfig = {
       ...INSTITUTION_CONFIG,
       donation: {
+        ...INSTITUTION_CONFIG.donation,
         pixKey: 'pix-verificado@exemplo.org.br',
         pixKeyType: 'E-mail',
         accountHolder: 'ABPA Bahia Oficial',

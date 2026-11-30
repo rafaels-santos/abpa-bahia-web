@@ -2,7 +2,12 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
-import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
+import {
+  FactItem,
+  getConfirmedFacts,
+  INSTITUTION_CONFIG_TOKEN,
+  isSafePublicUrl,
+} from '../../data/institution.config';
 
 @Component({
   selector: 'app-about',
@@ -21,12 +26,37 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
             <span class="eyebrow">Identificação</span>
             <h2 id="mission-title">{{ config.fullName }}</h2>
             <p>
-              Este espaço reúne informações de referência sobre proteção animal para visitantes em
-              {{ config.region }} interessados em adoção responsável e apoio à causa. Detalhes
-              operacionais, estrutura física e histórico documental da {{ config.shortName }} só
-              devem constar aqui quando validados pela instituição.
+              Este espaço reúne informações verificadas para visitantes em {{ config.region }}
+              interessados em adoção responsável e apoio à causa. Detalhes ainda sem validação
+              documental ou sem autorização de uso permanecem fora desta versão.
             </p>
           </div>
+
+          @if (confirmedFacts.length > 0) {
+            <div class="grid-3 facts-grid">
+              @for (fact of confirmedFacts; track fact.id) {
+                <article class="card fact-card">
+                  <h3>{{ fact.title }}</h3>
+                  <p>{{ fact.summary }}</p>
+                  <p class="fact-meta">
+                    Validado por {{ fact.verification.validatedBy }} em
+                    {{ fact.verification.checkedAt }}
+                    @if (isSafeUrl(fact.verification.sourceUrl)) {
+                      —
+                      <a
+                        [href]="fact.verification.sourceUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-link"
+                      >
+                        Fonte oficial
+                      </a>
+                    }
+                  </p>
+                </article>
+              }
+            </div>
+          }
         </div>
 
         <div class="section-heading">
@@ -109,6 +139,25 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
         margin-bottom: 1.5rem;
       }
 
+      .facts-grid {
+        margin-top: 1.5rem;
+      }
+
+      .fact-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .fact-card h3 {
+        font-size: 1.1rem;
+      }
+
+      .fact-meta {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+      }
+
       .principle-card {
         display: flex;
         flex-direction: column;
@@ -141,4 +190,12 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 })
 export class AboutComponent {
   readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+
+  get confirmedFacts(): readonly FactItem[] {
+    return getConfirmedFacts(this.config);
+  }
+
+  isSafeUrl(url: string): boolean {
+    return isSafePublicUrl(url);
+  }
 }

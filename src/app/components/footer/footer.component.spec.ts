@@ -17,13 +17,16 @@ describe('FooterComponent', () => {
     const fixture = TestBed.createComponent(FooterComponent);
     fixture.detectChanges();
 
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('não estão publicados neste site');
+    const el = fixture.nativeElement as HTMLElement;
+    const text = el.textContent ?? '';
+    expect(text).toContain('Instagram oficial');
     expect(text).not.toContain('serão publicados');
     expect(text).not.toContain('dindodinda@abpabahia.org.br');
     expect(text).not.toContain('3346-6321');
     expect(text).not.toContain('Marques de Olinda');
     expect(text).not.toContain('1939');
+    expect(el.querySelector('a[href="https://www.instagram.com/abpabahia/"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/galeria"]')).not.toBeNull();
   });
 
   it('deve renderizar links clicáveis e seguros quando canais verificados forem fornecidos', async () => {

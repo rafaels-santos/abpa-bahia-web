@@ -22,7 +22,8 @@ describe('AboutComponent', () => {
     expect(text).toContain('Referências gerais');
     expect(text).not.toContain('serão incorporados');
     expect(text).not.toContain('400 cães e gatos');
-    expect(text).not.toContain('1939');
+    expect(text).toContain('Fundação em 1939 em Salvador');
+    expect(text).toContain('Abrigo São Francisco de Assis');
     expect(text).not.toContain('100% dos nossos abrigados');
     expect(el.querySelector('a[href="/adocao"]')).not.toBeNull();
     expect(el.querySelector('a[href="/doacoes"]')).not.toBeNull();

@@ -2,7 +2,7 @@ import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
-import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
+import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institution.config';
 
 type CopyStatus = 'idle' | 'copied' | 'error';
 
@@ -26,6 +26,26 @@ type CopyStatus = 'idle' | 'copied' | 'error';
             financeiros apenas quando há confirmação institucional verificável.
           </p>
         </div>
+
+        @if (hasRecurringSupport) {
+          <article class="card donate-card recurring-card">
+            <h3>Apoio recorrente oficial</h3>
+            <p>
+              {{ config.donation.recurringSupportLabel ?? 'Campanha contínua oficial da ABPA Bahia' }}.
+              Contribuição mensal verificada fora deste site, sem exposição de dados bancários.
+            </p>
+            <p class="recurring-action">
+              <a
+                [href]="config.donation.recurringSupportUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                Apoiar no Apoia.se
+              </a>
+            </p>
+          </article>
+        }
 
         @if (hasVerifiedDonationChannel) {
           <div class="grid-2">
@@ -284,6 +304,11 @@ export class DonateComponent implements OnDestroy {
 
   get hasVerifiedDonationChannel(): boolean {
     return Boolean(this.config.donation.pixKey) || this.hasBankDetails;
+  }
+
+  get hasRecurringSupport(): boolean {
+    const url = this.config.donation.recurringSupportUrl;
+    return Boolean(url && isSafePublicUrl(url));
   }
 
   async copyPix(): Promise<void> {

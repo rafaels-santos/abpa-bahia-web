@@ -4,8 +4,11 @@ import { PageHeaderComponent } from '../../components/page-header/page-header.co
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
 import {
   AnimalSpecies,
+  EventItem,
+  getActiveEvents,
   getAvailableAnimals,
   INSTITUTION_CONFIG_TOKEN,
+  isSafePublicUrl,
 } from '../../data/institution.config';
 
 type SpeciesFilter = 'Todos' | AnimalSpecies;
@@ -132,14 +135,65 @@ interface ChecklistItem {
           }
         } @else {
           <app-status-notice
-            title="Nenhum perfil publicado neste site"
-            message="Atualmente não há animais cadastrados nesta página. Perfis ilustrativos anteriores foram removidos porque animais só podem ser divulgados aqui com fotos, informações e autorização confirmadas pela instituição."
+            title="Nenhum perfil individual publicado neste site"
+            message="As fichas individuais seguem em curadoria institucional. Acompanhe as feiras presenciais confirmadas abaixo e as publicações do Instagram oficial @abpabahia para conhecer os animais disponíveis."
           >
             <div class="empty-actions">
-              <a routerLink="/contato" class="btn btn-primary">Ver status dos canais de contato</a>
-              <a routerLink="/doacoes" class="btn btn-outline">Ver orientações sobre doações</a>
+              <a routerLink="/adocao" fragment="feiras" class="btn btn-primary">
+                Ver feiras confirmadas
+              </a>
+              <a routerLink="/contato" class="btn btn-outline">Ver canais oficiais</a>
             </div>
           </app-status-notice>
+        }
+      </div>
+    </section>
+
+    <section id="feiras" class="section" aria-labelledby="fairs-title">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Agenda pública</span>
+          <h2 id="fairs-title">Feiras de adoção confirmadas</h2>
+          <p>
+            Encontros presenciais em locais públicos distintos do abrigo e oficialmente divulgados.
+          </p>
+        </div>
+
+        @if (activeEvents.length > 0) {
+          <div class="grid-2">
+            @for (event of activeEvents; track event.id) {
+              <article class="card fair-card">
+                <span class="fair-date">{{ event.dateLabel }}</span>
+                <h3>{{ event.title }}</h3>
+                <p>{{ event.summary }}</p>
+                @if (event.publicLocation) {
+                  <p class="fair-location">
+                    <strong>Local público:</strong> {{ event.publicLocation }}
+                  </p>
+                }
+                <p class="fair-meta">
+                  Validado por {{ event.verification.validatedBy }} em
+                  {{ event.verification.checkedAt }}
+                  @if (isSafeUrl(event.verification.sourceUrl)) {
+                    —
+                    <a
+                      [href]="event.verification.sourceUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-link"
+                    >
+                      Publicação de origem
+                    </a>
+                  }
+                </p>
+              </article>
+            }
+          </div>
+        } @else {
+          <app-status-notice
+            title="Nenhuma feira confirmada no momento"
+            message="Novas datas serão publicadas aqui somente após confirmação institucional com local público distinto do abrigo. Acompanhe também o Instagram oficial @abpabahia."
+          />
         }
       </div>
     </section>
@@ -417,6 +471,7 @@ export class AdoptionComponent {
   private readonly config = inject(INSTITUTION_CONFIG_TOKEN);
 
   readonly animals = getAvailableAnimals(this.config);
+  readonly activeEvents: readonly EventItem[] = getActiveEvents(this.config);
   readonly filterOptions: readonly SpeciesFilter[] = ['Todos', 'Cão', 'Gato'];
   readonly selectedFilter = signal<SpeciesFilter>('Todos');
 
@@ -491,5 +546,9 @@ export class AdoptionComponent {
 
   resetChecklist(): void {
     this.checkedIds.set(new Set());
+  }
+
+  isSafeUrl(url: string): boolean {
+    return isSafePublicUrl(url);
   }
 }
