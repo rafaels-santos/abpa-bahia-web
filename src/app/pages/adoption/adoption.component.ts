@@ -334,6 +334,7 @@ interface ChecklistItem {
 
       .species-badge.cat {
         background: var(--brand-accent);
+        color: var(--brand-primary);
       }
 
       .animal-body {
@@ -348,7 +349,7 @@ interface ChecklistItem {
         font-family: var(--font-heading);
         font-size: 0.875rem;
         font-weight: 600;
-        color: var(--brand-accent);
+        color: var(--text-secondary);
       }
 
       .animal-summary {

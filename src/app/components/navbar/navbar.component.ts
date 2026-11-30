@@ -277,7 +277,7 @@ const MOBILE_BREAKPOINT = 860;
       .mobile-links a.mobile-cta {
         background: var(--brand-accent);
         border-color: var(--brand-accent);
-        color: var(--text-on-dark);
+        color: var(--brand-primary);
         text-align: center;
       }
 
