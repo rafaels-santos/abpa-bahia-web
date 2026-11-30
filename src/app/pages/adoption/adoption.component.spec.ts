@@ -82,6 +82,13 @@ describe('AdoptionComponent', () => {
           imageUrl: '/assets/sol.webp',
           imageAlt: 'Cadela Sol no abrigo',
           sourceVerified: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
         },
         {
           id: 'gato-1',
@@ -94,6 +101,13 @@ describe('AdoptionComponent', () => {
           imageUrl: '/assets/caju.webp',
           imageAlt: 'Gato Caju descansando',
           sourceVerified: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
         },
       ],
     };

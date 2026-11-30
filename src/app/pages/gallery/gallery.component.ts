@@ -28,10 +28,16 @@ import {
     <section class="section section-muted" aria-label="Navegação por categorias da galeria">
       <div class="container">
         <nav class="gallery-anchors" aria-label="Categorias da galeria">
-          <a href="#cotidiano" class="btn btn-outline">Cotidiano do abrigo</a>
-          <a href="#feiras-eventos" class="btn btn-outline">Feiras e eventos</a>
-          <a href="#animais-disponiveis" class="btn btn-outline">Animais disponíveis</a>
-          <a href="#acoes" class="btn btn-outline">Ações</a>
+          <a routerLink="/galeria" fragment="cotidiano" class="btn btn-outline">
+            Cotidiano do abrigo
+          </a>
+          <a routerLink="/galeria" fragment="feiras-eventos" class="btn btn-outline">
+            Feiras e eventos
+          </a>
+          <a routerLink="/galeria" fragment="animais-disponiveis" class="btn btn-outline">
+            Animais disponíveis
+          </a>
+          <a routerLink="/galeria" fragment="acoes" class="btn btn-outline">Ações</a>
         </nav>
       </div>
     </section>

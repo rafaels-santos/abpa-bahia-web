@@ -24,7 +24,7 @@ export interface AdoptionAnimal {
   imageAlt: string;
   sourceVerified: true;
   available?: boolean;
-  verification?: VerificationMetadata;
+  verification: VerificationMetadata;
 }
 
 export interface FactItem {
@@ -128,7 +128,12 @@ export function isSafePublicUrl(url: string): boolean {
   if (!trimmed) {
     return false;
   }
-  return /^https?:\/\//i.test(trimmed);
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export function isLocalApprovedAsset(path: string): boolean {
@@ -190,7 +195,10 @@ export function getAvailableAnimals(config: InstitutionConfig): readonly Adoptio
     if (!animal.sourceVerified || animal.available === false) {
       return false;
     }
-    if (animal.verification && !isConfirmedVerification(animal.verification)) {
+    if (!isConfirmedVerification(animal.verification)) {
+      return false;
+    }
+    if (!isLocalApprovedAsset(animal.imageUrl) || !animal.imageAlt.trim()) {
       return false;
     }
     return true;
@@ -202,6 +210,7 @@ export function getAuthorizedGalleryMedia(
   category?: GalleryCategory
 ): readonly GalleryMediaItem[] {
   const availableAnimalIds = new Set(getAvailableAnimals(config).map((animal) => animal.id));
+  const activeEventIds = new Set(getActiveEvents(config).map((event) => event.id));
 
   return config.galleryMedia.filter((item) => {
     if (category && item.category !== category) {
@@ -219,6 +228,13 @@ export function getAuthorizedGalleryMedia(
     if (
       item.category === 'available-animals' &&
       (!item.relatedAnimalId || !availableAnimalIds.has(item.relatedAnimalId))
+    ) {
+      return false;
+    }
+    if (
+      item.category === 'fairs-events' &&
+      item.relatedEventId &&
+      !activeEventIds.has(item.relatedEventId)
     ) {
       return false;
     }

@@ -25,6 +25,16 @@ describe('GalleryComponent', () => {
     expect(el.querySelector('#acoes-title')?.textContent).toContain('Ações');
     expect(el.querySelectorAll('img').length).toBe(0);
     expect(el.querySelector('a[href="/adocao"]')).not.toBeNull();
+
+    const anchorHrefs = Array.from(
+      el.querySelectorAll<HTMLAnchorElement>('.gallery-anchors a')
+    ).map((a) => a.getAttribute('href'));
+    expect(anchorHrefs).toEqual([
+      '/galeria#cotidiano',
+      '/galeria#feiras-eventos',
+      '/galeria#animais-disponiveis',
+      '/galeria#acoes',
+    ]);
   });
 
   it('exibe somente mídia autorizada local, eventos ativos com local público distinto e animais disponíveis ligados à adoção', async () => {
