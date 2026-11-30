@@ -30,9 +30,9 @@ interface ContactTopicGuide {
           <span class="eyebrow">Canais institucionais</span>
           <h2 id="channels-title">Status dos canais de contato</h2>
           <p>
-            Este site exibe meios de contato e orientações de visitação somente quando há
-            confirmação institucional verificável. Não há formulário com envio automático para
-            servidor nem mapa ilustrativo.
+            Este site exibe meios de contato oficiais somente quando há confirmação institucional
+            verificável. Não há formulário com envio automático para servidor, mapa ilustrativo ou
+            divulgação de endereço do abrigo.
           </p>
         </div>
 
@@ -67,16 +67,6 @@ interface ContactTopicGuide {
                 >
                   {{ config.channels.whatsappDisplay }}
                 </a>
-              </article>
-            }
-
-            @if (config.channels.address) {
-              <article class="card channel-card">
-                <h3>Localização e visitas</h3>
-                <p>{{ config.channels.address }}</p>
-                @if (config.channels.visitingNotes) {
-                  <p class="visiting-note">{{ config.channels.visitingNotes }}</p>
-                }
               </article>
             }
 
@@ -158,10 +148,6 @@ interface ContactTopicGuide {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-      }
-
-      .visiting-note {
-        font-size: 0.9rem;
       }
 
       .social-list {
@@ -287,7 +273,6 @@ export class ContactComponent {
       c.email ||
         (c.phoneDisplay && c.phoneHref) ||
         (c.whatsappDisplay && c.whatsappUrl) ||
-        c.address ||
         c.socialLinks.length > 0
     );
   }

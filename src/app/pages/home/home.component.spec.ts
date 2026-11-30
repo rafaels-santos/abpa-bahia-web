@@ -35,8 +35,12 @@ describe('HomeComponent', () => {
     expect(text).not.toContain('Thor');
     expect(text).not.toContain('~400');
     expect(text).not.toContain('1939');
+    expect(text).not.toContain('1949');
+    expect(text).toContain('Apoia.se');
+    expect(text).not.toContain('PIX');
     expect(text).not.toContain('dindodinda@abpabahia.org.br');
     expect(text).not.toContain('serão publicadas');
+    expect(el.querySelector('a[href="/galeria"]')).not.toBeNull();
     expect(text).not.toContain('serão publicados');
   });
 

@@ -2,6 +2,16 @@ import { InjectionToken } from '@angular/core';
 
 export type AnimalSpecies = 'Cão' | 'Gato';
 
+export type VerificationStatus = 'confirmed' | 'pending' | 'expired' | 'rejected';
+
+export interface VerificationMetadata {
+  sourceUrl: string;
+  publishedAt: string | null;
+  checkedAt: string;
+  status: VerificationStatus;
+  validatedBy: string;
+}
+
 export interface AdoptionAnimal {
   id: string;
   name: string;
@@ -13,6 +23,59 @@ export interface AdoptionAnimal {
   imageUrl: string;
   imageAlt: string;
   sourceVerified: true;
+  available?: boolean;
+  verification: VerificationMetadata;
+}
+
+export interface FactItem {
+  id: string;
+  title: string;
+  summary: string;
+  verification: VerificationMetadata;
+}
+
+export interface ActionItem {
+  id: string;
+  title: string;
+  summary: string;
+  publicLocation: string | null;
+  distinctFromShelter: boolean;
+  verification: VerificationMetadata;
+}
+
+export interface EventItem {
+  id: string;
+  title: string;
+  dateLabel: string;
+  startsAt: string;
+  endsAt: string | null;
+  publicLocation: string | null;
+  distinctFromShelter: boolean;
+  summary: string;
+  verification: VerificationMetadata;
+}
+
+export type GalleryCategory =
+  | 'shelter-routine'
+  | 'fairs-events'
+  | 'available-animals'
+  | 'actions';
+
+export interface GalleryMediaItem {
+  id: string;
+  category: GalleryCategory;
+  title: string;
+  caption: string;
+  imageUrl: string;
+  imageAlt: string;
+  width: number;
+  height: number;
+  reusableConsent: boolean;
+  consentReference: string | null;
+  relatedAnimalId?: string;
+  relatedEventId?: string;
+  relatedActionId?: string;
+  verification: VerificationMetadata;
 }
 
 export interface VerifiedSocialLink {
@@ -27,13 +90,12 @@ export interface VerifiedChannels {
   phoneHref: string | null;
   whatsappDisplay: string | null;
   whatsappUrl: string | null;
-  address: string | null;
-  visitingNotes: string | null;
   socialLinks: readonly VerifiedSocialLink[];
 }
 
 export interface VerifiedDonationConfig {
   pixKey: string | null;
+  pixSourceUrl: string | null;
   pixKeyType: string | null;
   accountHolder: string | null;
   cnpj: string | null;
@@ -41,6 +103,8 @@ export interface VerifiedDonationConfig {
   branch: string | null;
   accountNumber: string | null;
   internationalCode: string | null;
+  recurringSupportUrl: string | null;
+  recurringSupportLabel: string | null;
 }
 
 export interface AnalyticsPolicy {
@@ -54,17 +118,141 @@ export interface InstitutionConfig {
   region: string;
   channels: VerifiedChannels;
   donation: VerifiedDonationConfig;
+  facts: readonly FactItem[];
+  actions: readonly ActionItem[];
+  events: readonly EventItem[];
   adoptionAnimals: readonly AdoptionAnimal[];
+  galleryMedia: readonly GalleryMediaItem[];
   analytics: AnalyticsPolicy;
+}
+
+export function isSafePublicUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function isLocalApprovedAsset(path: string): boolean {
+  const trimmed = path.trim();
+  return /^\/?assets\/[a-zA-Z0-9/_\-.]+$/.test(trimmed) && !trimmed.includes('..');
+}
+
+export function isConfirmedVerification(verification: VerificationMetadata | undefined): boolean {
+  if (!verification) {
+    return false;
+  }
+  return (
+    verification.status === 'confirmed' &&
+    isSafePublicUrl(verification.sourceUrl) &&
+    verification.checkedAt.trim().length > 0 &&
+    verification.validatedBy.trim().length > 0
+  );
+}
+
+export function getConfirmedFacts(config: InstitutionConfig): readonly FactItem[] {
+  return config.facts.filter((item) => isConfirmedVerification(item.verification));
+}
+
+export function getConfirmedActions(config: InstitutionConfig): readonly ActionItem[] {
+  return config.actions
+    .filter((item) => isConfirmedVerification(item.verification))
+    .map((item) => ({
+      ...item,
+      publicLocation: item.distinctFromShelter ? item.publicLocation : null,
+    }));
+}
+
+export function getActiveEvents(
+  config: InstitutionConfig,
+  now: Date = new Date()
+): readonly EventItem[] {
+  const nowMs = now.getTime();
+  return config.events.filter((event) => {
+    if (!isConfirmedVerification(event.verification)) {
+      return false;
+    }
+    if (!event.distinctFromShelter || !event.publicLocation?.trim()) {
+      return false;
+    }
+    const startMs = Date.parse(event.startsAt);
+    if (Number.isNaN(startMs)) {
+      return false;
+    }
+    const endMs = event.endsAt ? Date.parse(event.endsAt) : startMs;
+    if (Number.isNaN(endMs)) {
+      return false;
+    }
+    return endMs >= nowMs;
+  });
+}
+
+export function getAvailableAnimals(config: InstitutionConfig): readonly AdoptionAnimal[] {
+  return config.adoptionAnimals.filter((animal) => {
+    if (!animal.sourceVerified || animal.available === false) {
+      return false;
+    }
+    if (!isConfirmedVerification(animal.verification)) {
+      return false;
+    }
+    if (!isLocalApprovedAsset(animal.imageUrl) || !animal.imageAlt.trim()) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export function getAuthorizedGalleryMedia(
+  config: InstitutionConfig,
+  category?: GalleryCategory
+): readonly GalleryMediaItem[] {
+  const availableAnimalIds = new Set(getAvailableAnimals(config).map((animal) => animal.id));
+  const activeEventIds = new Set(getActiveEvents(config).map((event) => event.id));
+
+  return config.galleryMedia.filter((item) => {
+    if (category && item.category !== category) {
+      return false;
+    }
+    if (!isConfirmedVerification(item.verification)) {
+      return false;
+    }
+    if (!item.reusableConsent || !item.consentReference?.trim()) {
+      return false;
+    }
+    if (!isLocalApprovedAsset(item.imageUrl) || !item.imageAlt.trim()) {
+      return false;
+    }
+    if (
+      item.category === 'available-animals' &&
+      (!item.relatedAnimalId || !availableAnimalIds.has(item.relatedAnimalId))
+    ) {
+      return false;
+    }
+    if (
+      item.category === 'fairs-events' &&
+      item.relatedEventId &&
+      !activeEventIds.has(item.relatedEventId)
+    ) {
+      return false;
+    }
+    return item.width > 0 && item.height > 0;
+  });
 }
 
 /**
  * Configuração institucional centralizada.
  *
- * Política de veracidade:
- * Preencher apenas dados, canais, imagens e perfis de animais com fonte
- * e autorização formalmente confirmadas pela diretoria da ABPA Bahia.
- * Campos nulos ou listas vazias ativam automaticamente estados honestos na interface.
+ * Política de veracidade e privacidade:
+ * - Preencher apenas dados, canais, eventos, imagens e perfis de animais com fonte
+ *   e autorização formalmente confirmadas pela diretoria da ABPA Bahia.
+ * - O endereço do abrigo nunca deve ser modelado ou publicado neste site.
+ * - Campos nulos ou listas vazias ativam automaticamente estados honestos na interface.
  */
 export const INSTITUTION_CONFIG: InstitutionConfig = {
   shortName: 'ABPA Bahia',
@@ -76,12 +264,17 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
     phoneHref: null,
     whatsappDisplay: null,
     whatsappUrl: null,
-    address: null,
-    visitingNotes: null,
-    socialLinks: [],
+    socialLinks: [
+      {
+        label: 'Instagram oficial',
+        url: 'https://www.instagram.com/abpabahia/',
+        handle: '@abpabahia',
+      },
+    ],
   },
   donation: {
-    pixKey: null,
+    pixKey: 'dindodinda@abpabahia.org.br',
+    pixSourceUrl: 'https://www.instagram.com/abpabahia/p/Dap0v70DMrn/',
     pixKeyType: null,
     accountHolder: null,
     cnpj: null,
@@ -89,8 +282,78 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
     branch: null,
     accountNumber: null,
     internationalCode: null,
+    recurringSupportUrl: 'https://apoia.se/abpa',
+    recurringSupportLabel: 'Apoia.se — Campanha contínua ABPA Bahia',
   },
+  facts: [
+    {
+      id: 'fact-abrigo-sao-francisco',
+      title: 'Mantenedora do Abrigo São Francisco de Assis',
+      summary:
+        'Mantém o Abrigo São Francisco de Assis como refúgio de resgate e reabilitação, com endereço preservado e sem visitas espontâneas.',
+      verification: {
+        sourceUrl: 'https://apoia.se/abpa',
+        publishedAt: null,
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+    {
+      id: 'fact-organizacao-comunitaria',
+      title: 'Organização sem fins lucrativos e sem repasse governamental contínuo',
+      summary:
+        'Mantida por contribuições de apoiadores e eventos parceiros, sem dotação governamental contínua.',
+      verification: {
+        sourceUrl: 'https://apoia.se/abpa',
+        publishedAt: null,
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+  ],
+  actions: [],
+  events: [
+    {
+      id: 'evt-cobasi-2026-12-05',
+      title: 'Feira de Adoção — Cobasi Salvador Shopping',
+      dateLabel: '05/12/2026 (Sábado), 10h às 13h',
+      startsAt: '2026-12-05T10:00:00-03:00',
+      endsAt: '2026-12-05T13:00:00-03:00',
+      publicLocation: 'Cobasi — Salvador Shopping',
+      distinctFromShelter: true,
+      summary:
+        'Feira presencial de adoção em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/p/DgBJVb5BqZ-/',
+        publishedAt: '2026-11-21',
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+    {
+      id: 'evt-agromix-2026-12-12',
+      title: 'Feira de Adoção — Agromix Imbuí',
+      dateLabel: '12/12/2026 (Sábado), 10h às 13h',
+      startsAt: '2026-12-12T10:00:00-03:00',
+      endsAt: '2026-12-12T13:00:00-03:00',
+      publicLocation: 'Agromix — Unidade Imbuí',
+      distinctFromShelter: true,
+      summary:
+        'Feira presencial de adoção em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
+      verification: {
+        sourceUrl: 'https://www.instagram.com/p/DgBJVb5BqZ-/',
+        publishedAt: '2026-11-21',
+        checkedAt: '2026-11-30',
+        status: 'confirmed',
+        validatedBy: 'CMO',
+      },
+    },
+  ],
   adoptionAnimals: [],
+  galleryMedia: [],
   analytics: {
     enabled: false,
     reason:

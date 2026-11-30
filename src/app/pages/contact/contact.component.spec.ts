@@ -25,7 +25,9 @@ describe('ContactComponent', () => {
 
       expect(el.querySelector('form')).toBeNull();
       expect(el.querySelector('.map-placeholder')).toBeNull();
-      expect(text).toContain('Canais oficiais ainda não publicados neste site');
+      expect(text).toContain('Instagram oficial (@abpabahia)');
+      expect(text).not.toContain('E-mail');
+      expect(text).not.toContain('Telefone');
       expect(text).not.toContain('serão exibidos aqui');
       expect(text).not.toContain('Abrir no Google Maps');
       expect(text).not.toContain('3346-6321');
@@ -61,8 +63,6 @@ describe('ContactComponent', () => {
         phoneHref: 'tel:+5571988887777',
         whatsappDisplay: '(71) 98888-7777',
         whatsappUrl: 'https://wa.me/5571988887777',
-        address: 'Salvador - BA',
-        visitingNotes: 'Visitas mediante agendamento prévio.',
         socialLinks: [
           {
             label: 'Instagram',

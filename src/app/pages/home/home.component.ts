@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
-import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
+import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institution.config';
 
 @Component({
   selector: 'app-home',
@@ -13,15 +13,15 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
           <p class="hero-eyebrow">{{ config.shortName }} • {{ config.region }}</p>
           <h1 id="hero-title">Acolhimento, cuidado e adoção responsável</h1>
           <p class="hero-lead">
-            Espaço informativo da {{ config.fullName }}. Consulte orientações gerais de preparo para
-            adoção, caminhos sobre como apoiar a causa e o status atual dos dados institucionais
-            neste site.
+            {{ config.fullName }}, atuante em Salvador e mantenedora do Abrigo São Francisco de
+            Assis (com endereço preservado e sem visitas espontâneas). Consulte feiras públicas de
+            adoção, apoio contínuo pelo Apoia.se e canais oficiais.
           </p>
           <div class="hero-actions">
             <a routerLink="/adocao" class="btn btn-accent">Quero adotar</a>
             <a routerLink="/doacoes" class="btn btn-ghost-dark">Como ajudar</a>
           </div>
-          <a routerLink="/sobre" class="hero-secondary-link">Sobre a instituição &rarr;</a>
+          <a routerLink="/galeria" class="hero-secondary-link">Ver galeria e feiras &rarr;</a>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
@@ -97,22 +97,22 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
 
           <article class="card path-card">
             <span class="path-tag accent">Apoio</span>
-            <h3>Doações e apoio seguro</h3>
+            <h3>Apoio recorrente no Apoia.se</h3>
             <p>
-              Veja a situação atual dos dados financeiros neste site e referências gerais sobre
-              formas comuns de apoio à proteção animal.
+              Contribua com a campanha contínua verificada no Apoia.se e consulte os meios de apoio
+              oficiais disponíveis neste site.
             </p>
             <a routerLink="/doacoes" class="text-link">Ir para Doações &rarr;</a>
           </article>
 
           <article class="card path-card">
-            <span class="path-tag">Contato</span>
-            <h3>Canais e preparo</h3>
+            <span class="path-tag">Galeria e agenda</span>
+            <h3>Feiras e registros</h3>
             <p>
-              Consulte a situação atual dos canais institucionais e veja sugestões gerais de
-              informações úteis para organizar antes de um contato.
+              Confira as feiras públicas de adoção confirmadas e as áreas da galeria reservadas
+              para registros autorizados.
             </p>
-            <a routerLink="/contato" class="text-link">Ir para Contato &rarr;</a>
+            <a routerLink="/galeria" class="text-link">Ir para Galeria &rarr;</a>
           </article>
         </div>
       </div>
@@ -149,7 +149,7 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
           <article class="card">
             <h3>Somente dados verificados</h3>
             <p>
-              Perfis de animais, chave PIX, contas bancárias e canais de contato exigem confirmação
+              Perfis de animais, dados bancários e canais de contato exigem confirmação
               institucional antes de aparecerem aqui.
             </p>
           </article>
@@ -161,7 +161,7 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
       <div class="container">
         <app-status-notice
           title="Dados institucionais ainda não confirmados neste site"
-          message="Para proteger visitantes contra informações desatualizadas ou canais sem confirmação, este site não exibe perfis fictícios, formulários simulados, chave PIX nem contatos sem validação institucional."
+          message="Para proteger visitantes contra informações desatualizadas ou canais sem confirmação, este site não exibe perfis fictícios, formulários simulados, dados bancários nem contatos sem validação institucional."
         >
           <div class="notice-actions">
             <a routerLink="/sobre" class="text-link">Ver detalhes sobre validação institucional</a>

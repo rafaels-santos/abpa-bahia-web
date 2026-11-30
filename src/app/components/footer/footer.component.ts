@@ -39,6 +39,7 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               <li><a routerLink="/">Início</a></li>
               <li><a routerLink="/sobre">Sobre a ABPA Bahia</a></li>
               <li><a routerLink="/adocao">Adoção Responsável</a></li>
+              <li><a routerLink="/galeria">Galeria e Ações</a></li>
               <li><a routerLink="/doacoes">Como Ajudar e Doações</a></li>
               <li><a routerLink="/contato">Contato</a></li>
             </ul>
@@ -48,9 +49,6 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
             <h2>Canais Oficiais</h2>
             @if (hasVerifiedChannels) {
               <ul class="footer-list">
-                @if (config.channels.address) {
-                  <li>{{ config.channels.address }}</li>
-                }
                 @if (config.channels.phoneDisplay && config.channels.phoneHref) {
                   <li>
                     <a [href]="config.channels.phoneHref">{{ config.channels.phoneDisplay }}</a>
@@ -71,8 +69,8 @@ import { INSTITUTION_CONFIG_TOKEN } from '../../data/institution.config';
               </ul>
             } @else {
               <p class="pending-copy">
-                Endereço, telefone, e-mail, redes sociais e chave PIX não estão publicados neste
-                site enquanto não houver confirmação institucional verificável.
+                Telefone, e-mail e redes sociais não estão publicados neste site enquanto não houver
+                confirmação institucional verificável.
               </p>
               <a routerLink="/contato" class="footer-cta">Ver status dos canais</a>
             }
@@ -202,7 +200,7 @@ export class FooterComponent {
   get hasVerifiedChannels(): boolean {
     const c = this.config.channels;
     return Boolean(
-      c.address || c.phoneDisplay || c.email || c.whatsappDisplay || c.socialLinks.length > 0
+      c.phoneDisplay || c.email || c.whatsappDisplay || c.socialLinks.length > 0
     );
   }
 }

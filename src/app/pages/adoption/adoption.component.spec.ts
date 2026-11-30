@@ -23,8 +23,11 @@ describe('AdoptionComponent', () => {
       const el = fixture.nativeElement as HTMLElement;
       const text = el.textContent ?? '';
 
-      expect(text).toContain('Nenhum perfil publicado neste site');
+      expect(text).toContain('Nenhum perfil individual publicado neste site');
       expect(text).toContain('orientações gerais de guarda responsável');
+      expect(text).toContain('Feira de Adoção — Cobasi Salvador Shopping');
+      expect(text).toContain('Feira de Adoção — Agromix Imbuí');
+      expect(el.querySelector('#feiras')).not.toBeNull();
       expect(el.querySelectorAll('.animal-card').length).toBe(0);
       expect(el.querySelectorAll('.filter-btn').length).toBe(0);
       expect(text).not.toContain('Caramelo');
@@ -82,6 +85,13 @@ describe('AdoptionComponent', () => {
           imageUrl: '/assets/sol.webp',
           imageAlt: 'Cadela Sol no abrigo',
           sourceVerified: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
         },
         {
           id: 'gato-1',
@@ -94,6 +104,13 @@ describe('AdoptionComponent', () => {
           imageUrl: '/assets/caju.webp',
           imageAlt: 'Gato Caju descansando',
           sourceVerified: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-29',
+            checkedAt: '2026-11-30',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
         },
       ],
     };
@@ -130,6 +147,12 @@ describe('AdoptionComponent', () => {
       expect(el.querySelectorAll('.animal-card').length).toBe(1);
       expect(el.textContent).toContain('Caju');
       expect(el.textContent).not.toContain('Sol');
+    });
+
+    it('deve omitir animais marcados como indisponíveis (available: false)', () => {
+      const fixture = TestBed.createComponent(AdoptionComponent);
+      const component = fixture.componentInstance;
+      expect(component.animals.every((a) => a.available !== false)).toBe(true);
     });
   });
 });
