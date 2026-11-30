@@ -99,8 +99,8 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
             <span class="path-tag accent">Apoio</span>
             <h3>Apoio recorrente no Apoia.se</h3>
             <p>
-              Contribua com a campanha contínua verificada no Apoia.se e consulte o status dos
-              dados bancários neste site (sem chave PIX publicada).
+              Contribua com a campanha contínua verificada no Apoia.se e consulte os meios de apoio
+              oficiais disponíveis neste site.
             </p>
             <a routerLink="/doacoes" class="text-link">Ir para Doações &rarr;</a>
           </article>
@@ -149,7 +149,7 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
           <article class="card">
             <h3>Somente dados verificados</h3>
             <p>
-              Perfis de animais, chave PIX, contas bancárias e canais de contato exigem confirmação
+              Perfis de animais, dados bancários e canais de contato exigem confirmação
               institucional antes de aparecerem aqui.
             </p>
           </article>
@@ -161,7 +161,7 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
       <div class="container">
         <app-status-notice
           title="Dados institucionais ainda não confirmados neste site"
-          message="Para proteger visitantes contra informações desatualizadas ou canais sem confirmação, este site não exibe perfis fictícios, formulários simulados, chave PIX nem contatos sem validação institucional."
+          message="Para proteger visitantes contra informações desatualizadas ou canais sem confirmação, este site não exibe perfis fictícios, formulários simulados, dados bancários nem contatos sem validação institucional."
         >
           <div class="notice-actions">
             <a routerLink="/sobre" class="text-link">Ver detalhes sobre validação institucional</a>
