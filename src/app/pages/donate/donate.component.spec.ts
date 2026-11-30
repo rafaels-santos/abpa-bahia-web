@@ -24,6 +24,8 @@ describe('DonateComponent', () => {
       const text = el.textContent ?? '';
 
       expect(text).toContain('Dados bancários diretos não disponíveis neste site');
+      expect(text).not.toContain('apenas o apoio contínuo');
+      expect(text).not.toContain('antes de qualquer transferência');
       expect(text).toContain('orientações gerais');
       expect(text).not.toContain('você também poderá combinar');
       const apoiaLink = el.querySelector<HTMLAnchorElement>('a[href="https://apoia.se/abpa"]');

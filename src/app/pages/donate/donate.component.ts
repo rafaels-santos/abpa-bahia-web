@@ -49,8 +49,7 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
           <article class="card donate-card pix-card">
             <h3>Chave PIX divulgada no Instagram oficial</h3>
             <p>
-              Chave divulgada pela ABPA Bahia no Instagram oficial. Confira a publicação de origem
-              antes de qualquer transferência.
+              Chave divulgada pela ABPA Bahia no Instagram oficial.
             </p>
             <div class="pix-box">
               <code class="pix-key">{{ config.donation.pixKey }}</code>
@@ -99,7 +98,7 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
         } @else {
           <app-status-notice
             title="Dados bancários diretos não disponíveis neste site"
-            message="No momento, apenas o apoio contínuo pelo Apoia.se está publicado com confirmação oficial. Dados bancários diretos permanecem omitidos até confirmação formal da instituição."
+            message="Dados bancários tradicionais (banco, agência, conta e titularidade formal) permanecem omitidos até confirmação documental da instituição."
           >
             <div class="notice-actions">
               <a routerLink="/contato" class="btn btn-primary">Ver status dos canais oficiais</a>
