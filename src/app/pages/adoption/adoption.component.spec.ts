@@ -10,10 +10,16 @@ import { AdoptionComponent } from './adoption.component';
 describe('AdoptionComponent', () => {
   describe('com configuração padrão (sem perfis verificados)', () => {
     beforeEach(async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-06T12:00:00-03:00'));
       await TestBed.configureTestingModule({
         imports: [AdoptionComponent],
         providers: [provideRouter([])],
       }).compileComponents();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
     it('deve exibir estado honesto sem perfis fictícios, sem filtros inativos e sem afirmar procedimentos ou promessas da instituição', () => {
@@ -159,7 +165,7 @@ describe('AdoptionComponent', () => {
     it('deve omitir animais marcados como indisponíveis (available: false)', () => {
       const fixture = TestBed.createComponent(AdoptionComponent);
       const component = fixture.componentInstance;
-      expect(component.animals.every((a) => a.available !== false)).toBe(true);
+      expect(component.animals().every((a) => a.available !== false)).toBe(true);
     });
   });
 
@@ -211,6 +217,7 @@ describe('AdoptionComponent', () => {
       );
       expect(el.textContent).not.toContain('Porte');
       expect(el.textContent).toContain('Nenhuma feira confirmada no momento');
+      expect(el.querySelector('a[href="https://www.instagram.com/abpabahia/"]')).not.toBeNull();
     });
   });
 });

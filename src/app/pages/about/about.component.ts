@@ -120,7 +120,10 @@ import {
         >
           <ul class="pending-list">
             <li>Histórico institucional revisado e documentação oficial (estatuto e CNPJ).</li>
-            <li>Agenda pública de ações e feirinhas em locais públicos confirmados.</li>
+            <li>
+              Novas ações contínuas e futuras datas após os eventos já publicados na
+              <a routerLink="/adocao" fragment="feiras" class="text-link">agenda confirmada</a>.
+            </li>
             <li>Relatórios de prestação de contas e fotografias reais autorizadas.</li>
           </ul>
         </app-status-notice>

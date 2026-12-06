@@ -85,7 +85,7 @@ interface ChecklistItem {
           <h2 id="catalog-title">Animais para adoção</h2>
         </div>
 
-        @if (animals.length > 0) {
+        @if (animals().length > 0) {
           <div class="verified-banner" role="status">
             <strong>Seleção parcial:</strong> os perfis exibidos representam parte dos animais
             acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar, confirme pelos canais
@@ -93,7 +93,7 @@ interface ChecklistItem {
           </div>
 
           <div class="filters" role="group" aria-label="Filtrar animais por espécie">
-            @for (option of filterOptions; track option.id) {
+            @for (option of filterOptions(); track option.id) {
               <button
                 type="button"
                 class="filter-btn"
@@ -224,7 +224,20 @@ interface ChecklistItem {
           <app-status-notice
             title="Nenhuma feira confirmada no momento"
             message="Novas datas serão publicadas aqui somente após confirmação institucional com local público distinto do abrigo. Acompanhe também o Instagram oficial @abpabahia."
-          />
+          >
+            @if (primarySocial) {
+              <div class="empty-actions">
+                <a
+                  [href]="primarySocial.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline"
+                >
+                  Acompanhar {{ primarySocial.label }}{{ primarySocial.handle ? ' (' + primarySocial.handle + ')' : '' }}
+                </a>
+              </div>
+            }
+          </app-status-notice>
         }
       </div>
     </section>
@@ -545,8 +558,9 @@ export class AdoptionComponent {
   private readonly config = inject(INSTITUTION_CONFIG_TOKEN);
   private readonly destroyRef = inject(DestroyRef);
   private readonly now = signal(new Date());
+  readonly primarySocial = this.config.channels.socialLinks[0] ?? null;
 
-  readonly animals = getAvailableAnimals(this.config);
+  readonly animals = computed(() => getAvailableAnimals(this.config, this.now()));
   readonly activeEvents = computed<readonly EventItem[]>(() =>
     getActiveEvents(this.config, this.now())
   );
@@ -555,19 +569,24 @@ export class AdoptionComponent {
     const timerId = setInterval(() => this.now.set(new Date()), 30_000);
     this.destroyRef.onDestroy(() => clearInterval(timerId));
   }
-  readonly filterOptions: ReadonlyArray<{ id: SpeciesFilter; label: string; count: number }> = [
-    { id: 'Todos', label: 'Todos', count: this.animals.length },
-    {
-      id: 'Cão',
-      label: 'Cães',
-      count: this.animals.filter((animal) => animal.species === 'Cão').length,
-    },
-    {
-      id: 'Gato',
-      label: 'Gatos',
-      count: this.animals.filter((animal) => animal.species === 'Gato').length,
-    },
-  ];
+  readonly filterOptions = computed<
+    ReadonlyArray<{ id: SpeciesFilter; label: string; count: number }>
+  >(() => {
+    const current = this.animals();
+    return [
+      { id: 'Todos', label: 'Todos', count: current.length },
+      {
+        id: 'Cão',
+        label: 'Cães',
+        count: current.filter((animal) => animal.species === 'Cão').length,
+      },
+      {
+        id: 'Gato',
+        label: 'Gatos',
+        count: current.filter((animal) => animal.species === 'Gato').length,
+      },
+    ];
+  });
   readonly selectedFilter = signal<SpeciesFilter>('Todos');
 
   readonly selectedFilterLabel = computed(() => {
@@ -583,10 +602,11 @@ export class AdoptionComponent {
 
   readonly filteredAnimals = computed(() => {
     const active = this.selectedFilter();
+    const current = this.animals();
     if (active === 'Todos') {
-      return this.animals;
+      return current;
     }
-    return this.animals.filter((animal) => animal.species === active);
+    return current.filter((animal) => animal.species === active);
   });
 
   readonly checklistItems: readonly ChecklistItem[] = [

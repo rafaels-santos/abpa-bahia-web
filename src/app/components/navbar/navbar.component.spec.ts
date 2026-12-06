@@ -81,6 +81,17 @@ describe('NavbarComponent', () => {
 
     component.toggleMenu();
     fixture.detectChanges();
+    const menuLinks = Array.from(el.querySelectorAll<HTMLAnchorElement>('#mobile-menu a[href]'));
+    const lastLink = menuLinks[menuLinks.length - 1];
+    lastLink.focus();
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+    component.closeMenu();
+
+    component.toggleMenu();
+    fixture.detectChanges();
     Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true });
     window.dispatchEvent(new Event('resize'));
     fixture.detectChanges();

@@ -145,7 +145,20 @@ import {
           <app-status-notice
             title="Nenhuma feira confirmada no momento"
             message="Ainda não há nova data confirmada em local público. Acompanhe o Instagram oficial @abpabahia para atualizações."
-          />
+          >
+            @if (primarySocial) {
+              <div class="notice-actions">
+                <a
+                  [href]="primarySocial.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline"
+                >
+                  Acompanhar {{ primarySocial.label }}{{ primarySocial.handle ? ' (' + primarySocial.handle + ')' : '' }}
+                </a>
+              </div>
+            }
+          </app-status-notice>
         }
       </div>
     </section>
@@ -163,9 +176,9 @@ import {
           <a routerLink="/adocao" class="btn btn-primary">Ir para Adoção</a>
         </div>
 
-        @if (availableAnimals.length > 0) {
+        @if (availableAnimals().length > 0) {
           <div class="grid-3">
-            @for (animal of availableAnimals.slice(0, 3); track animal.id) {
+            @for (animal of availableAnimals().slice(0, 3); track animal.id) {
               <article class="card animal-preview-card">
                 @if (animal.imageUrl) {
                   <div class="animal-preview-media">
@@ -576,11 +589,15 @@ export class HomeComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly now = signal(new Date());
 
-  readonly availableAnimals: readonly AdoptionAnimal[] = getAvailableAnimals(this.config);
+  readonly availableAnimals = computed<readonly AdoptionAnimal[]>(() =>
+    getAvailableAnimals(this.config, this.now())
+  );
 
   readonly mosaicAnimals = computed<readonly AdoptionAnimal[]>(() =>
-    this.availableAnimals.filter((animal) => Boolean(animal.imageUrl)).slice(0, 3)
+    this.availableAnimals().filter((animal) => Boolean(animal.imageUrl)).slice(0, 3)
   );
+
+  readonly primarySocial = this.config.channels.socialLinks[0] ?? null;
 
   readonly activeEvents = computed<readonly EventItem[]>(() =>
     getActiveEvents(this.config, this.now())
