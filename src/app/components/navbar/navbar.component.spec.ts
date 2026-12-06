@@ -64,7 +64,11 @@ describe('NavbarComponent', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('deve fechar o menu ao pressionar Escape, ao redimensionar para desktop e ao navegar de rota', async () => {
+  it('deve fechar o menu ao pressionar Escape devolvendo o foco ao botão, ao redimensionar para desktop e ao navegar de rota', async () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const toggle = el.querySelector<HTMLButtonElement>('.mobile-toggle')!;
+    const focusSpy = vi.spyOn(toggle, 'focus');
+
     component.toggleMenu();
     fixture.detectChanges();
     expect(component.isMenuOpen()).toBe(true);
@@ -73,6 +77,7 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     expect(component.isMenuOpen()).toBe(false);
     expect(document.body.style.overflow).toBe('');
+    expect(focusSpy).toHaveBeenCalledTimes(1);
 
     component.toggleMenu();
     fixture.detectChanges();

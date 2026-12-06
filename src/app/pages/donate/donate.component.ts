@@ -25,47 +25,51 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
           </p>
         </div>
 
-        @if (hasRecurringSupport) {
-          <article class="card donate-card recurring-card">
-            <h3>Apoio recorrente oficial</h3>
-            <p>
-              {{ config.donation.recurringSupportLabel ?? 'Campanha contínua oficial da ABPA Bahia' }}.
-              Contribuição mensal verificada fora deste site, sem exposição de dados bancários.
-            </p>
-            <p class="recurring-action">
-              <a
-                [href]="config.donation.recurringSupportUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-primary"
-              >
-                Apoiar no Apoia.se
-              </a>
-            </p>
-          </article>
-        }
+        <div class="grid-2 support-grid">
+          @if (hasRecurringSupport) {
+            <article class="card donate-card recurring-card">
+              <span class="status-pill status-pill-gold">Apoio recorrente</span>
+              <h3>Apoio recorrente oficial</h3>
+              <p>
+                {{ config.donation.recurringSupportLabel ?? 'Campanha contínua oficial da ABPA Bahia' }}.
+                Contribuição mensal verificada fora deste site, sem exposição de dados bancários.
+              </p>
+              <p class="recurring-action">
+                <a
+                  [href]="config.donation.recurringSupportUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-accent"
+                >
+                  Apoiar no Apoia.se
+                </a>
+              </p>
+            </article>
+          }
 
-        @if (hasPixKey) {
-          <article class="card donate-card pix-card">
-            <h3>Chave PIX divulgada no Instagram oficial</h3>
-            <p>
-              Chave divulgada pela ABPA Bahia no Instagram oficial.
-            </p>
-            <div class="pix-box">
-              <code class="pix-key">{{ config.donation.pixKey }}</code>
-            </div>
-            <p class="pix-source">
-              <a
-                [href]="config.donation.pixSourceUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-link"
-              >
-                Ver publicação de origem no Instagram &rarr;
-              </a>
-            </p>
-          </article>
-        }
+          @if (hasPixKey) {
+            <article class="card donate-card pix-card">
+              <span class="status-pill status-pill-gold">Doação via PIX</span>
+              <h3>Chave PIX divulgada no Instagram oficial</h3>
+              <p>
+                Chave divulgada pela ABPA Bahia no Instagram oficial.
+              </p>
+              <div class="pix-box">
+                <code class="pix-key">{{ config.donation.pixKey }}</code>
+              </div>
+              <p class="pix-source">
+                <a
+                  [href]="config.donation.pixSourceUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  Ver publicação de origem no Instagram &rarr;
+                </a>
+              </p>
+            </article>
+          }
+        </div>
 
         @if (hasBankDetails) {
           <div class="grid-2">
@@ -156,29 +160,29 @@ import { INSTITUTION_CONFIG_TOKEN, isSafePublicUrl } from '../../data/institutio
   `,
   styles: [
     `
-      .donate-card {
-        display: flex;
-        flex-direction: column;
-        gap: 0.9rem;
-      }
-
-      .recurring-card,
-      .pix-card {
+      .support-grid {
         margin-bottom: 1.5rem;
       }
 
-      .pix-box {
-        background: var(--surface-tint);
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-sm);
-        padding: 0.75rem 1rem;
+      .donate-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.9rem;
       }
 
-      .pix-key {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.98rem;
-        color: var(--text-primary);
-        overflow-wrap: anywhere;
+      .recurring-card {
+        background: var(--surface-dark);
+        color: var(--text-on-dark);
+        border-color: var(--surface-dark);
+      }
+
+      .recurring-card h3 {
+        color: var(--text-on-dark);
+      }
+
+      .recurring-card p {
+        color: var(--text-on-dark-muted);
       }
 
       .bank-list {

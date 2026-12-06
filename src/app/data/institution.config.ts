@@ -18,10 +18,12 @@ export interface AdoptionAnimal {
   species: AnimalSpecies;
   sex: 'Macho' | 'Fêmea';
   ageStage: string;
-  size: string;
-  summary: string;
-  imageUrl: string;
+  size?: string | null;
+  summary?: string | null;
+  imageUrl: string | null;
   imageAlt: string;
+  sourceLabel?: string;
+  nextReviewAt?: string;
   sourceVerified: true;
   available?: boolean;
   verification: VerificationMetadata;
@@ -201,7 +203,7 @@ export function getAvailableAnimals(config: InstitutionConfig): readonly Adoptio
     if (!isConfirmedVerification(animal.verification)) {
       return false;
     }
-    if (!isLocalApprovedAsset(animal.imageUrl) || !animal.imageAlt.trim()) {
+    if (animal.imageUrl !== null && (!isLocalApprovedAsset(animal.imageUrl) || !animal.imageAlt.trim())) {
       return false;
     }
     return true;

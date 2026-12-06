@@ -2,9 +2,11 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
 import {
+  AdoptionAnimal,
   EventItem,
   INSTITUTION_CONFIG_TOKEN,
   getActiveEvents,
+  getAvailableAnimals,
   isSafePublicUrl,
 } from '../../data/institution.config';
 
@@ -15,137 +17,105 @@ import {
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-eyebrow">{{ config.shortName }} • {{ config.region }}</p>
+          <p class="eyebrow">Proteção animal · {{ config.region }}</p>
           <h1 id="hero-title">Proteção animal, cuidado e adoção responsável</h1>
           <p class="hero-lead">
-            {{ config.fullName }}, atuante em Salvador e mantenedora do Abrigo São Francisco de
-            Assis. O abrigo atua como refúgio de recuperação com endereço preservado e sem visitas
-            espontâneas — acompanhe feiras públicas de adoção e formas oficiais de apoio.
+            {{ config.fullName }}, mantenedora do Abrigo São Francisco de Assis em Salvador. Veja
+            orientações para adoção responsável, acompanhe feiras públicas e conheça as formas
+            oficiais de apoio.
           </p>
           <div class="hero-actions">
             <a routerLink="/adocao" class="btn btn-accent">Quero adotar</a>
             <a routerLink="/doacoes" class="btn btn-primary">Como apoiar</a>
           </div>
-          <a routerLink="/adocao" fragment="feiras" class="hero-secondary-link">
-            Ver próximas feiras públicas &rarr;
-          </a>
+          <div class="hero-guardrail">
+            <strong>Para proteger os animais,</strong> o endereço do abrigo é reservado e não há
+            visitas espontâneas. Para conhecê-los pessoalmente, acompanhe os encontros públicos
+            divulgados pela ABPA.
+          </div>
         </div>
 
-        <aside class="hero-panel" aria-label="Resumo das quatro jornadas">
-          <p class="panel-eyebrow">ABPA Bahia em 4 jornadas</p>
-          <ol class="journey-list">
-            <li>
-              <a routerLink="/sobre" class="journey-link">
-                <span class="journey-num">01</span>
-                <span>
-                  <strong>Conhecer a ABPA</strong>
-                  <small>Atuação em Salvador e canais oficiais confirmados</small>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a routerLink="/adocao" class="journey-link">
-                <span class="journey-num">02</span>
-                <span>
-                  <strong>Adotar com preparo</strong>
-                  <small>Orientações gerais, checklist local e disponibilidade</small>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a routerLink="/doacoes" class="journey-link">
-                <span class="journey-num">03</span>
-                <span>
-                  <strong>Apoiar a causa</strong>
-                  <small>Campanha Apoia.se e formas oficiais de apoio</small>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a routerLink="/adocao" fragment="feiras" class="journey-link">
-                <span class="journey-num">04</span>
-                <span>
-                  <strong>Participar de feiras</strong>
-                  <small>Agenda em locais públicos confirmados e vigentes</small>
-                </span>
-              </a>
-            </li>
-          </ol>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section section-muted" aria-labelledby="paths-title">
-      <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">Quatro jornadas</span>
-          <h2 id="paths-title">Como participar da ABPA Bahia</h2>
-          <p>
-            Escolha seu caminho com acesso direto às informações confirmadas sobre a instituição,
-            adoção responsável, apoio financeiro e feiras públicas.
-          </p>
-        </div>
-
-        <div class="grid-2">
-          <article class="card path-card">
-            <span class="path-tag">Institucional</span>
-            <h3>Conhecer a ABPA</h3>
-            <p>
-              Entenda a atuação em Salvador, a manutenção do Abrigo São Francisco de Assis e os
-              canais oficiais confirmados.
-            </p>
-            <a routerLink="/sobre" class="text-link">Sobre a ABPA &rarr;</a>
-          </article>
-
-          <article class="card path-card">
-            <span class="path-tag">Adoção</span>
-            <h3>Adotar com preparo</h3>
-            <p>
-              Consulte orientações gerais de guarda responsável, use o checklist local e acompanhe
-              os canais para adoção.
-            </p>
-            <a routerLink="/adocao" class="text-link">Ir para Adoção &rarr;</a>
-          </article>
-
-          <article class="card path-card">
-            <span class="path-tag accent">Apoio</span>
-            <h3>Apoiar e doar</h3>
-            <p>
-              Acesse a campanha contínua no Apoia.se e os canais oficiais de contribuição
-              divulgados pela instituição.
-            </p>
-            <a routerLink="/doacoes" class="text-link">Ir para Doações &rarr;</a>
-          </article>
-
-          <article class="card path-card">
-            <span class="path-tag">Agenda pública</span>
-            <h3>Feiras e ações</h3>
-            <p>
-              Confira datas, horários e locais públicos confirmados das próximas feiras ou acesse as
-              áreas da galeria.
-            </p>
-            <a routerLink="/adocao" fragment="feiras" class="text-link">Ver feiras &rarr;</a>
-          </article>
-        </div>
+        @if (mosaicAnimals().length > 0) {
+          <div class="hero-mosaic" aria-label="Fotos autorizadas de animais que aguardam adoção">
+            @for (animal of mosaicAnimals(); track animal.id; let isFirst = $first) {
+              <figure class="mosaic-card" [class.featured]="isFirst" [class.small]="!isFirst">
+                <img [src]="animal.imageUrl!" [alt]="animal.imageAlt" loading="eager" />
+                <figcaption class="mosaic-caption">
+                  <strong>{{ animal.name }}</strong> · {{ animal.ageStage }} · {{ animal.sex }}
+                  @if (isFirst) {
+                    · Disponível ({{ animal.verification.checkedAt }})
+                  }
+                </figcaption>
+              </figure>
+            }
+          </div>
+        } @else {
+          <aside class="hero-panel" aria-label="Acesso rápido às páginas do site">
+            <p class="panel-eyebrow">ABPA Bahia · Acesso direto</p>
+            <ul class="quick-list">
+              <li>
+                <a routerLink="/sobre" class="quick-link">
+                  <span class="quick-num" aria-hidden="true">01</span>
+                  <span>
+                    <strong>Sobre a instituição</strong>
+                    <small>Atuação em Salvador e transparência editorial</small>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a routerLink="/adocao" class="quick-link">
+                  <span class="quick-num" aria-hidden="true">02</span>
+                  <span>
+                    <strong>Adoção responsável</strong>
+                    <small>Guia de preparo, catálogo verificado e checklist</small>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a routerLink="/galeria" class="quick-link">
+                  <span class="quick-num" aria-hidden="true">03</span>
+                  <span>
+                    <strong>Galeria e ações</strong>
+                    <small>Registros autorizados e frentes de trabalho</small>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a routerLink="/contato" class="quick-link">
+                  <span class="quick-num" aria-hidden="true">04</span>
+                  <span>
+                    <strong>Canais oficiais</strong>
+                    <small>Contato verificado e orientações por assunto</small>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </aside>
+        }
       </div>
     </section>
 
     <section class="section" aria-labelledby="home-fairs-title">
       <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">Agenda confirmada</span>
-          <h2 id="home-fairs-title">Próximas feiras em locais públicos</h2>
-          <p>
-            Eventos presenciais em espaços públicos parceiros, distintos do abrigo e com publicação
-            oficial verificada.
-          </p>
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="eyebrow">Agenda confirmada</span>
+            <h2 id="home-fairs-title">Próximas feiras em locais públicos</h2>
+            <p>
+              Eventos presenciais em espaços públicos parceiros, distintos do abrigo e com
+              publicação oficial verificada.
+            </p>
+          </div>
+          <a routerLink="/adocao" fragment="feiras" class="btn btn-outline">
+            Ver agenda completa
+          </a>
         </div>
 
         @if (activeEvents().length > 0) {
           <div class="grid-2">
             @for (event of activeEvents(); track event.id) {
               <article class="card fair-card">
-                <span class="path-tag accent">{{ event.dateLabel }}</span>
+                <span class="status-pill status-pill-gold">{{ event.dateLabel }}</span>
                 <h3>{{ event.title }}</h3>
                 <p>{{ event.summary }}</p>
                 @if (event.publicLocation) {
@@ -164,7 +134,7 @@ import {
                       rel="noopener noreferrer"
                       class="text-link"
                     >
-                      Publicação oficial
+                      Ver publicação oficial da feira
                     </a>
                   }
                 </p>
@@ -174,13 +144,153 @@ import {
         } @else {
           <app-status-notice
             title="Nenhuma feira confirmada no momento"
-            message="Acompanhe o Instagram oficial @abpabahia para novas datas em locais públicos confirmados."
+            message="Ainda não há nova data confirmada em local público. Acompanhe o Instagram oficial @abpabahia para atualizações."
           />
         }
+      </div>
+    </section>
 
-        <div class="notice-actions">
-          <a routerLink="/galeria" class="btn btn-primary">Explorar Galeria e Ações</a>
-          <a routerLink="/contato" class="btn btn-outline">Canais oficiais e contato</a>
+    <section class="section section-muted" aria-labelledby="home-adoption-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="eyebrow">Adoção</span>
+            <h2 id="home-adoption-title">Animais disponíveis para adoção</h2>
+            <p>
+              Perfis publicados somente após confirmação editorial e autorização de uso de imagem.
+            </p>
+          </div>
+          <a routerLink="/adocao" class="btn btn-primary">Ir para Adoção</a>
+        </div>
+
+        @if (availableAnimals.length > 0) {
+          <div class="grid-3">
+            @for (animal of availableAnimals.slice(0, 3); track animal.id) {
+              <article class="card animal-preview-card">
+                @if (animal.imageUrl) {
+                  <div class="animal-preview-media">
+                    <img [src]="animal.imageUrl" [alt]="animal.imageAlt" loading="lazy" />
+                  </div>
+                } @else {
+                  <div class="animal-preview-fallback">
+                    <span>Sem foto autorizada</span>
+                  </div>
+                }
+                <div class="animal-preview-body">
+                  <span class="status-pill status-pill-ok">
+                    {{ animal.species }} · Verificado em {{ animal.verification.checkedAt }}
+                  </span>
+                  <h3>{{ animal.name }}</h3>
+                  <p class="animal-preview-meta">{{ animal.ageStage }} · {{ animal.sex }}</p>
+                  <a routerLink="/adocao" class="text-link">
+                    Ver detalhes de {{ animal.name }} em Adoção
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <app-status-notice
+            title="Seleção de perfis aguardando reconfirmação"
+            message="Nenhum perfil individual está publicado neste momento. Consulte o guia de guarda responsável, o checklist local e a agenda de feiras na página de Adoção."
+          >
+            <div class="notice-actions">
+              <a routerLink="/adocao" class="btn btn-primary">Ver página de Adoção</a>
+              <a routerLink="/contato" class="btn btn-outline">Canais oficiais</a>
+            </div>
+          </app-status-notice>
+        }
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="home-support-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="eyebrow">Apoio</span>
+            <h2 id="home-support-title">Como apoiar a causa</h2>
+            <p>
+              Meios oficiais de contribuição financeira mantidos com verificação institucional.
+            </p>
+          </div>
+          <a routerLink="/doacoes" class="btn btn-outline">Ver detalhes de doação</a>
+        </div>
+
+        <div class="grid-2">
+          @if (hasRecurringSupport) {
+            <article class="card support-card support-card-dark">
+              <span class="status-pill status-pill-gold">Apoio recorrente</span>
+              <h3>{{ config.donation.recurringSupportLabel ?? 'Apoia.se — ABPA Bahia' }}</h3>
+              <p>
+                Contribuições mensais ajudam a manter ração, atendimento veterinário e cuidados
+                diários para os animais acolhidos pela ABPA Bahia.
+              </p>
+              <a
+                [href]="config.donation.recurringSupportUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-accent"
+              >
+                Acessar apoia.se/abpa
+              </a>
+            </article>
+          }
+
+          @if (hasPixKey) {
+            <article class="card support-card">
+              <span class="status-pill status-pill-gold">Doação via PIX</span>
+              <h3>Chave PIX oficial</h3>
+              <p>Chave divulgada pela ABPA Bahia no Instagram oficial:</p>
+              <div class="pix-box">
+                <code class="pix-key">{{ config.donation.pixKey }}</code>
+              </div>
+              @if (hasPixSource) {
+                <a
+                  [href]="config.donation.pixSourceUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  Ver publicação oficial da chave PIX no Instagram
+                </a>
+              }
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" aria-labelledby="home-gallery-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="eyebrow">Transparência e registros</span>
+            <h2 id="home-gallery-title">Um pouco do nosso dia a dia</h2>
+            <p>
+              Acesse as áreas temáticas da Galeria para acompanhar registros autorizados, feiras e
+              ações.
+            </p>
+          </div>
+          <a routerLink="/galeria" class="btn btn-outline">Abrir Galeria</a>
+        </div>
+
+        <div class="grid-4">
+          <a routerLink="/galeria" fragment="cotidiano" class="card slot-card">
+            <h3>Rotina do abrigo</h3>
+            <p>Registros do cuidado diário mediante autorização formal.</p>
+          </a>
+          <a routerLink="/galeria" fragment="feiras-eventos" class="card slot-card">
+            <h3>Feiras e eventos</h3>
+            <p>Encontros públicos confirmados fora do endereço do abrigo.</p>
+          </a>
+          <a routerLink="/galeria" fragment="animais-disponiveis" class="card slot-card">
+            <h3>Animais disponíveis</h3>
+            <p>Cães e gatos com disponibilidade e mídia verificadas.</p>
+          </a>
+          <a routerLink="/galeria" fragment="acoes" class="card slot-card">
+            <h3>Ações e campanhas</h3>
+            <p>Iniciativas e campanhas divulgadas pelos canais oficiais.</p>
+          </a>
         </div>
       </div>
     </section>
@@ -190,60 +300,76 @@ import {
       .hero {
         background: var(--surface-canvas);
         border-bottom: 1px solid var(--border-subtle);
-        padding: clamp(3rem, 6vw, 5rem) 0;
+        padding: clamp(2.75rem, 5.5vw, 4.5rem) 0;
       }
 
       .hero-grid {
         display: grid;
-        grid-template-columns: 1.2fr 0.8fr;
+        grid-template-columns: 1.08fr 0.92fr;
         align-items: center;
         gap: clamp(2rem, 4vw, 3.25rem);
       }
 
-      .hero-eyebrow {
-        display: inline-block;
-        padding: 0.3rem 0.75rem;
-        border-radius: var(--radius-full);
-        background: var(--surface-tint);
-        border: 1px solid var(--border-subtle);
-        font-family: var(--font-heading);
-        font-size: 0.82rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-primary);
-        margin-bottom: 1rem;
-      }
-
       .hero h1 {
         color: var(--text-primary);
-        font-size: clamp(2.05rem, 4.2vw, 3.15rem);
+        font-size: clamp(2rem, 4vw, 3rem);
         margin-bottom: 1rem;
       }
 
       .hero-lead {
         color: var(--text-secondary);
-        font-size: clamp(1.03rem, 1.7vw, 1.14rem);
-        margin-bottom: 1.75rem;
-        max-width: 580px;
+        font-size: clamp(1.02rem, 1.6vw, 1.12rem);
+        margin-bottom: 1.5rem;
+        max-width: 56ch;
       }
 
       .hero-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.85rem;
-        margin-bottom: 1rem;
+        margin-bottom: 1.25rem;
       }
 
-      .hero-secondary-link {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        font-family: var(--font-heading);
-        font-weight: 700;
-        color: var(--text-primary);
-        text-decoration: underline;
-        text-underline-offset: 4px;
+      .hero-mosaic {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      .mosaic-card {
+        position: relative;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-warm);
+        margin: 0;
+      }
+
+      .mosaic-card.featured {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 10;
+      }
+
+      .mosaic-card.small {
+        aspect-ratio: 4 / 3;
+      }
+
+      .mosaic-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .mosaic-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0.6rem 0.75rem;
+        background: linear-gradient(transparent, rgba(20, 18, 16, 0.82));
+        color: var(--text-on-dark);
+        font-size: 0.82rem;
       }
 
       .hero-panel {
@@ -265,14 +391,14 @@ import {
         margin-bottom: 1rem;
       }
 
-      .journey-list {
+      .quick-list {
         list-style: none;
         display: flex;
         flex-direction: column;
         gap: 0.65rem;
       }
 
-      .journey-link {
+      .quick-link {
         display: flex;
         align-items: center;
         gap: 0.85rem;
@@ -283,11 +409,11 @@ import {
         border: 1px solid var(--border-on-dark);
       }
 
-      .journey-link:hover {
+      .quick-link:hover {
         border-color: var(--brand-yellow);
       }
 
-      .journey-num {
+      .quick-num {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -301,52 +427,39 @@ import {
         font-size: 0.85rem;
       }
 
-      .journey-link strong {
+      .quick-link strong {
         display: block;
         color: var(--text-on-dark);
         font-family: var(--font-heading);
         font-size: 0.98rem;
       }
 
-      .journey-link small {
+      .quick-link small {
         display: block;
         color: var(--text-on-dark-muted);
         font-size: 0.82rem;
       }
 
-      .path-card,
-      .fair-card {
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .section-head .section-heading {
+        margin-bottom: 0;
+      }
+
+      .fair-card,
+      .support-card,
+      .animal-preview-card {
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
-        transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-      }
-
-      .path-card:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-      }
-
-      .path-card p {
-        flex: 1;
-      }
-
-      .path-tag {
-        align-self: flex-start;
-        padding: 0.25rem 0.75rem;
-        border-radius: var(--radius-full);
-        background: var(--surface-tint);
-        color: var(--text-primary);
-        border: 1px solid var(--border-subtle);
-        font-family: var(--font-heading);
-        font-size: 0.8rem;
-        font-weight: 700;
-      }
-
-      .path-tag.accent {
-        background: var(--surface-dark);
-        color: var(--brand-yellow);
-        border-color: var(--surface-dark);
+        align-items: flex-start;
       }
 
       .fair-location {
@@ -359,11 +472,89 @@ import {
         color: var(--text-secondary);
       }
 
+      .animal-preview-card {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .animal-preview-media,
+      .animal-preview-fallback {
+        width: 100%;
+        height: 190px;
+        background: var(--surface-warm);
+      }
+
+      .animal-preview-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .animal-preview-fallback {
+        display: grid;
+        place-items: center;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .animal-preview-body {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+      }
+
+      .animal-preview-meta {
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+      }
+
+      .support-card-dark {
+        background: var(--surface-dark);
+        color: var(--text-on-dark);
+        border-color: var(--surface-dark);
+      }
+
+      .support-card-dark h3 {
+        color: var(--text-on-dark);
+      }
+
+      .support-card-dark p {
+        color: var(--text-on-dark-muted);
+      }
+
+      .slot-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        border-style: dashed;
+        border-color: var(--border-strong);
+        min-height: 44px;
+        transition: transform var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .slot-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--brand-primary);
+      }
+
+      .slot-card h3 {
+        font-size: 1.05rem;
+      }
+
+      .slot-card p {
+        font-size: 0.92rem;
+      }
+
       .notice-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
-        margin-top: 1.5rem;
+        gap: 0.85rem;
+        margin-top: 1.25rem;
       }
 
       @media (max-width: 900px) {
@@ -385,8 +576,25 @@ export class HomeComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly now = signal(new Date());
 
+  readonly availableAnimals: readonly AdoptionAnimal[] = getAvailableAnimals(this.config);
+
+  readonly mosaicAnimals = computed<readonly AdoptionAnimal[]>(() =>
+    this.availableAnimals.filter((animal) => Boolean(animal.imageUrl)).slice(0, 3)
+  );
+
   readonly activeEvents = computed<readonly EventItem[]>(() =>
     getActiveEvents(this.config, this.now())
+  );
+
+  readonly hasRecurringSupport = Boolean(
+    this.config.donation.recurringSupportUrl &&
+      isSafePublicUrl(this.config.donation.recurringSupportUrl)
+  );
+
+  readonly hasPixKey = Boolean(this.config.donation.pixKey?.trim());
+
+  readonly hasPixSource = Boolean(
+    this.config.donation.pixSourceUrl && isSafePublicUrl(this.config.donation.pixSourceUrl)
   );
 
   constructor() {

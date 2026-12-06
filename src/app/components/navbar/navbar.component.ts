@@ -1,4 +1,13 @@
-import { Component, DestroyRef, HostListener, OnDestroy, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -40,6 +49,7 @@ const MOBILE_BREAKPOINT = 860;
         </nav>
 
         <button
+          #mobileToggle
           type="button"
           class="mobile-toggle"
           [class.active]="isMenuOpen()"
@@ -295,6 +305,7 @@ const MOBILE_BREAKPOINT = 860;
 export class NavbarComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly mobileToggle = viewChild<ElementRef<HTMLButtonElement>>('mobileToggle');
 
   readonly isScrolled = signal(false);
   readonly isMenuOpen = signal(false);
@@ -329,6 +340,7 @@ export class NavbarComponent implements OnDestroy {
   onEscapeKey(): void {
     if (this.isMenuOpen()) {
       this.closeMenu();
+      this.mobileToggle()?.nativeElement.focus();
     }
   }
 

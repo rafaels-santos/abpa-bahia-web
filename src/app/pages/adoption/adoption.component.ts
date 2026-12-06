@@ -86,44 +86,75 @@ interface ChecklistItem {
         </div>
 
         @if (animals.length > 0) {
+          <div class="verified-banner" role="status">
+            <strong>Seleção parcial:</strong> os perfis exibidos representam parte dos animais
+            acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar, confirme pelos canais
+            oficiais antes de seguir.
+          </div>
+
           <div class="filters" role="group" aria-label="Filtrar animais por espécie">
-            @for (option of filterOptions; track option) {
+            @for (option of filterOptions; track option.id) {
               <button
                 type="button"
                 class="filter-btn"
-                [class.active]="selectedFilter() === option"
-                [attr.aria-pressed]="selectedFilter() === option"
-                (click)="setFilter(option)"
+                [class.active]="selectedFilter() === option.id"
+                [attr.aria-pressed]="selectedFilter() === option.id"
+                (click)="setFilter(option.id)"
               >
-                {{ option }}
+                {{ option.label }} ({{ option.count }})
               </button>
             }
           </div>
 
-          <p class="catalog-count" aria-live="polite">
-            Exibindo {{ filteredAnimals().length }}
-            {{ filteredAnimals().length === 1 ? 'animal verificado' : 'animais verificados' }}.
+          <p class="catalog-status" aria-live="polite">
+            Exibição filtrada por: <strong>{{ selectedFilterLabel() }}</strong>.
           </p>
 
           @if (filteredAnimals().length > 0) {
             <div class="grid-3">
               @for (animal of filteredAnimals(); track animal.id) {
                 <article class="card animal-card">
-                  <div class="animal-media">
-                    <img [src]="animal.imageUrl" [alt]="animal.imageAlt" loading="lazy" />
+                  <div class="animal-media" [class.no-photo]="!animal.imageUrl">
+                    @if (animal.imageUrl) {
+                      <img [src]="animal.imageUrl" [alt]="animal.imageAlt" loading="lazy" />
+                    } @else {
+                      <div class="animal-media-fallback">
+                        <span>Foto aguardando autorização</span>
+                      </div>
+                    }
                     <span class="species-badge" [class.cat]="animal.species === 'Gato'">
                       {{ animal.species }}
                     </span>
                   </div>
                   <div class="animal-body">
+                    <span class="status-pill status-pill-ok">
+                      Disponível · {{ animal.verification.checkedAt }}
+                    </span>
                     <h3>{{ animal.name }}</h3>
                     <p class="animal-meta">
-                      {{ animal.sex }} • {{ animal.ageStage }} • Porte {{ animal.size }}
+                      {{ animal.sex }} • {{ animal.ageStage }}
+                      @if (animal.size) {
+                        • Porte {{ animal.size }}
+                      }
                     </p>
-                    <p class="animal-summary">{{ animal.summary }}</p>
-                    <a routerLink="/contato" class="btn btn-primary animal-action">
-                      Consultar contato sobre {{ animal.name }}
-                    </a>
+                    @if (animal.summary) {
+                      <p class="animal-summary">{{ animal.summary }}</p>
+                    }
+                    <div class="animal-actions">
+                      <a routerLink="/contato" class="btn btn-primary animal-action">
+                        Consultar contato sobre {{ animal.name }}
+                      </a>
+                      @if (isSafeUrl(animal.verification.sourceUrl)) {
+                        <a
+                          [href]="animal.verification.sourceUrl"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="text-link"
+                        >
+                          {{ animal.sourceLabel ?? ('Ver publicação oficial de ' + animal.name) }}
+                        </a>
+                      }
+                    </div>
                   </div>
                 </article>
               }
@@ -271,6 +302,21 @@ interface ChecklistItem {
         justify-content: center;
       }
 
+      .verified-banner {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-left: 4px solid var(--brand-yellow);
+        border-radius: var(--radius-sm);
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+      }
+
+      .verified-banner strong {
+        color: var(--text-primary);
+      }
+
       .filters {
         display: flex;
         flex-wrap: wrap;
@@ -280,6 +326,7 @@ interface ChecklistItem {
 
       .filter-btn {
         min-height: 44px;
+        min-width: 44px;
         padding: 0.55rem 1.25rem;
         border-radius: var(--radius-full);
         border: 2px solid var(--brand-primary);
@@ -294,9 +341,10 @@ interface ChecklistItem {
         color: var(--text-on-dark);
       }
 
-      .catalog-count {
+      .catalog-status {
         margin-bottom: 1.5rem;
-        font-weight: 600;
+        font-size: 0.94rem;
+        color: var(--text-secondary);
       }
 
       .animal-card {
@@ -309,7 +357,32 @@ interface ChecklistItem {
       .animal-media {
         position: relative;
         height: 220px;
-        background: var(--surface-muted);
+        background: var(--surface-warm);
+      }
+
+      .animal-media.no-photo {
+        height: 150px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .animal-media-fallback {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        text-align: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .animal-actions {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
       }
 
       .animal-media img {
@@ -482,8 +555,31 @@ export class AdoptionComponent {
     const timerId = setInterval(() => this.now.set(new Date()), 30_000);
     this.destroyRef.onDestroy(() => clearInterval(timerId));
   }
-  readonly filterOptions: readonly SpeciesFilter[] = ['Todos', 'Cão', 'Gato'];
+  readonly filterOptions: ReadonlyArray<{ id: SpeciesFilter; label: string; count: number }> = [
+    { id: 'Todos', label: 'Todos', count: this.animals.length },
+    {
+      id: 'Cão',
+      label: 'Cães',
+      count: this.animals.filter((animal) => animal.species === 'Cão').length,
+    },
+    {
+      id: 'Gato',
+      label: 'Gatos',
+      count: this.animals.filter((animal) => animal.species === 'Gato').length,
+    },
+  ];
   readonly selectedFilter = signal<SpeciesFilter>('Todos');
+
+  readonly selectedFilterLabel = computed(() => {
+    const active = this.selectedFilter();
+    if (active === 'Cão') {
+      return 'Cães';
+    }
+    if (active === 'Gato') {
+      return 'Gatos';
+    }
+    return 'Todos';
+  });
 
   readonly filteredAnimals = computed(() => {
     const active = this.selectedFilter();
