@@ -347,9 +347,9 @@ export class NavbarComponent implements OnDestroy {
     }
   }
 
-  @HostListener('document:keydown.tab', ['$event'])
-  onTabKey(event: Event): void {
-    if (!this.isMenuOpen() || !(event instanceof KeyboardEvent)) {
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: Event): void {
+    if (!this.isMenuOpen() || !(event instanceof KeyboardEvent) || event.key !== 'Tab') {
       return;
     }
     const toggle = this.mobileToggle()?.nativeElement;

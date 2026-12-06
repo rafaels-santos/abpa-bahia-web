@@ -83,11 +83,23 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     const menuLinks = Array.from(el.querySelectorAll<HTMLAnchorElement>('#mobile-menu a[href]'));
     const lastLink = menuLinks[menuLinks.length - 1];
+    const lastLinkFocusSpy = vi.spyOn(lastLink, 'focus');
+
     lastLink.focus();
     const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
     document.dispatchEvent(tabEvent);
     expect(tabEvent.defaultPrevented).toBe(true);
     expect(focusSpy).toHaveBeenCalledTimes(2);
+
+    toggle.focus();
+    const shiftTabEvent = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(lastLinkFocusSpy).toHaveBeenCalledTimes(2);
     component.closeMenu();
 
     component.toggleMenu();
