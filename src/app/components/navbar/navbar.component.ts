@@ -1,4 +1,14 @@
-import { Component, DestroyRef, HostListener, OnDestroy, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  inject,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -40,6 +50,7 @@ const MOBILE_BREAKPOINT = 860;
         </nav>
 
         <button
+          #mobileToggle
           type="button"
           class="mobile-toggle"
           [class.active]="isMenuOpen()"
@@ -295,7 +306,10 @@ const MOBILE_BREAKPOINT = 860;
 export class NavbarComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
+  private readonly mobileToggle = viewChild<ElementRef<HTMLButtonElement>>('mobileToggle');
 
+  readonly menuOpenChange = output<boolean>();
   readonly isScrolled = signal(false);
   readonly isMenuOpen = signal(false);
 
@@ -329,18 +343,49 @@ export class NavbarComponent implements OnDestroy {
   onEscapeKey(): void {
     if (this.isMenuOpen()) {
       this.closeMenu();
+      this.mobileToggle()?.nativeElement.focus();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: Event): void {
+    if (!this.isMenuOpen() || !(event instanceof KeyboardEvent) || event.key !== 'Tab') {
+      return;
+    }
+    const toggle = this.mobileToggle()?.nativeElement;
+    const menuLinks = Array.from(
+      this.hostRef.nativeElement.querySelectorAll('#mobile-menu a[href]')
+    ) as HTMLElement[];
+    const focusables = toggle ? [toggle, ...menuLinks] : menuLinks;
+    if (focusables.length === 0) {
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+
+    if (event.shiftKey) {
+      if (!active || active === first || !focusables.includes(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!active || active === last || !focusables.includes(active)) {
+      event.preventDefault();
+      first.focus();
     }
   }
 
   toggleMenu(): void {
     const nextState = !this.isMenuOpen();
     this.isMenuOpen.set(nextState);
+    this.menuOpenChange.emit(nextState);
     this.syncBodyScroll(nextState);
   }
 
   closeMenu(): void {
     if (this.isMenuOpen()) {
       this.isMenuOpen.set(false);
+      this.menuOpenChange.emit(false);
     }
     this.syncBodyScroll(false);
   }

@@ -18,10 +18,12 @@ export interface AdoptionAnimal {
   species: AnimalSpecies;
   sex: 'Macho' | 'Fêmea';
   ageStage: string;
-  size: string;
-  summary: string;
-  imageUrl: string;
+  size?: string | null;
+  summary?: string | null;
+  imageUrl: string | null;
   imageAlt: string;
+  sourceLabel?: string;
+  nextReviewAt?: string;
   sourceVerified: true;
   available?: boolean;
   verification: VerificationMetadata;
@@ -193,7 +195,26 @@ export function getActiveEvents(
   });
 }
 
-export function getAvailableAnimals(config: InstitutionConfig): readonly AdoptionAnimal[] {
+export function isAnimalReviewExpired(animal: AdoptionAnimal, nowMs: number): boolean {
+  const reviewAt = animal.nextReviewAt?.trim();
+  if (!reviewAt) {
+    return false;
+  }
+  const isoValue = /^\d{4}-\d{2}-\d{2}$/.test(reviewAt)
+    ? `${reviewAt}T23:59:59-03:00`
+    : reviewAt;
+  const deadlineMs = Date.parse(isoValue);
+  if (Number.isNaN(deadlineMs)) {
+    return true;
+  }
+  return deadlineMs < nowMs;
+}
+
+export function getAvailableAnimals(
+  config: InstitutionConfig,
+  now: Date = new Date()
+): readonly AdoptionAnimal[] {
+  const nowMs = now.getTime();
   return config.adoptionAnimals.filter((animal) => {
     if (!animal.sourceVerified || animal.available === false) {
       return false;
@@ -201,7 +222,10 @@ export function getAvailableAnimals(config: InstitutionConfig): readonly Adoptio
     if (!isConfirmedVerification(animal.verification)) {
       return false;
     }
-    if (!isLocalApprovedAsset(animal.imageUrl) || !animal.imageAlt.trim()) {
+    if (isAnimalReviewExpired(animal, nowMs)) {
+      return false;
+    }
+    if (animal.imageUrl !== null && (!isLocalApprovedAsset(animal.imageUrl) || !animal.imageAlt.trim())) {
       return false;
     }
     return true;
@@ -210,10 +234,11 @@ export function getAvailableAnimals(config: InstitutionConfig): readonly Adoptio
 
 export function getAuthorizedGalleryMedia(
   config: InstitutionConfig,
-  category?: GalleryCategory
+  category?: GalleryCategory,
+  now: Date = new Date()
 ): readonly GalleryMediaItem[] {
-  const availableAnimalIds = new Set(getAvailableAnimals(config).map((animal) => animal.id));
-  const activeEventIds = new Set(getActiveEvents(config).map((event) => event.id));
+  const availableAnimalIds = new Set(getAvailableAnimals(config, now).map((animal) => animal.id));
+  const activeEventIds = new Set(getActiveEvents(config, now).map((event) => event.id));
 
   return config.galleryMedia.filter((item) => {
     if (category && item.category !== category) {

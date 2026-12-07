@@ -64,7 +64,11 @@ describe('NavbarComponent', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('deve fechar o menu ao pressionar Escape, ao redimensionar para desktop e ao navegar de rota', async () => {
+  it('deve fechar o menu ao pressionar Escape devolvendo o foco ao botão, ao redimensionar para desktop e ao navegar de rota', async () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const toggle = el.querySelector<HTMLButtonElement>('.mobile-toggle')!;
+    const focusSpy = vi.spyOn(toggle, 'focus');
+
     component.toggleMenu();
     fixture.detectChanges();
     expect(component.isMenuOpen()).toBe(true);
@@ -73,6 +77,30 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     expect(component.isMenuOpen()).toBe(false);
     expect(document.body.style.overflow).toBe('');
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+
+    component.toggleMenu();
+    fixture.detectChanges();
+    const menuLinks = Array.from(el.querySelectorAll<HTMLAnchorElement>('#mobile-menu a[href]'));
+    const lastLink = menuLinks[menuLinks.length - 1];
+    const lastLinkFocusSpy = vi.spyOn(lastLink, 'focus');
+
+    lastLink.focus();
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+    document.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+
+    toggle.focus();
+    const shiftTabEvent = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(lastLinkFocusSpy).toHaveBeenCalledTimes(2);
+    component.closeMenu();
 
     component.toggleMenu();
     fixture.detectChanges();

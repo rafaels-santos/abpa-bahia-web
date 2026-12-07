@@ -182,27 +182,35 @@ import {
           </p>
         </div>
 
-        @if (availableAnimals.length > 0 || animalsMedia.length > 0) {
+        @if (availableAnimals().length > 0 || animalsMedia().length > 0) {
           <div class="grid-3 gallery-grid">
-            @for (animal of availableAnimals; track animal.id) {
+            @for (animal of availableAnimals(); track animal.id) {
               <article class="card gallery-card">
-                <img
-                  [src]="animal.imageUrl"
-                  [alt]="animal.imageAlt"
-                  width="640"
-                  height="480"
-                  loading="lazy"
-                  decoding="async"
-                />
+                @if (animal.imageUrl) {
+                  <img
+                    [src]="animal.imageUrl"
+                    [alt]="animal.imageAlt"
+                    width="640"
+                    height="480"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                } @else {
+                  <div class="gallery-media-fallback">
+                    <span>Foto aguardando autorização</span>
+                  </div>
+                }
                 <div class="gallery-card-body">
                   <h3>{{ animal.name }}</h3>
                   <p>{{ animal.species }} • {{ animal.sex }} • {{ animal.ageStage }}</p>
-                  <p>{{ animal.summary }}</p>
+                  @if (animal.summary) {
+                    <p>{{ animal.summary }}</p>
+                  }
                   <a routerLink="/adocao" class="text-link">Ver detalhes em Adoção &rarr;</a>
                 </div>
               </article>
             }
-            @for (item of animalsMedia; track item.id) {
+            @for (item of animalsMedia(); track item.id) {
               <article class="card gallery-card">
                 <img
                   [src]="item.imageUrl"
@@ -402,21 +410,21 @@ export class GalleryComponent {
     return getAuthorizedGalleryMedia(this.config, 'fairs-events');
   }
 
-  get animalsMedia(): readonly GalleryMediaItem[] {
-    return getAuthorizedGalleryMedia(this.config, 'available-animals');
-  }
+  readonly animalsMedia = computed<readonly GalleryMediaItem[]>(() =>
+    getAuthorizedGalleryMedia(this.config, 'available-animals', this.now())
+  );
 
   get actionsMedia(): readonly GalleryMediaItem[] {
-    return getAuthorizedGalleryMedia(this.config, 'actions');
+    return getAuthorizedGalleryMedia(this.config, 'actions', this.now());
   }
 
   get confirmedActions(): readonly ActionItem[] {
     return getConfirmedActions(this.config);
   }
 
-  get availableAnimals(): readonly AdoptionAnimal[] {
-    return getAvailableAnimals(this.config);
-  }
+  readonly availableAnimals = computed<readonly AdoptionAnimal[]>(() =>
+    getAvailableAnimals(this.config, this.now())
+  );
 
   isSafeUrl(url: string): boolean {
     return isSafePublicUrl(url);

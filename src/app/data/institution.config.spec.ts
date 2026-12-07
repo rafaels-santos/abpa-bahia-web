@@ -176,6 +176,27 @@ describe('INSTITUTION_CONFIG', () => {
           },
         },
         {
+          id: 'ani-expired-review',
+          name: 'Rex',
+          species: 'Cão',
+          sex: 'Macho',
+          ageStage: 'Adulto',
+          size: null,
+          summary: 'Revisão vencida deve excluir o perfil.',
+          imageUrl: null,
+          imageAlt: '',
+          nextReviewAt: '2026-11-29',
+          sourceVerified: true,
+          available: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-11-15',
+            checkedAt: '2026-11-15',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+        {
           id: 'ani-hotlink',
           name: 'Luna',
           species: 'Gato',
@@ -300,7 +321,10 @@ describe('INSTITUTION_CONFIG', () => {
     expect(getConfirmedFacts(sample).map((f) => f.id)).toEqual(['fact-ok']);
     expect(getConfirmedActions(sample)[0].publicLocation).toBeNull();
     expect(getActiveEvents(sample, now).map((e) => e.id)).toEqual(['evt-active']);
-    expect(getAvailableAnimals(sample).map((a) => a.id)).toEqual(['ani-1']);
-    expect(getAuthorizedGalleryMedia(sample).map((m) => m.id)).toEqual(['med-ok', 'med-animal-ok']);
+    expect(getAvailableAnimals(sample, now).map((a) => a.id)).toEqual(['ani-1']);
+    expect(getAuthorizedGalleryMedia(sample, undefined, now).map((m) => m.id)).toEqual([
+      'med-ok',
+      'med-animal-ok',
+    ]);
   });
 });

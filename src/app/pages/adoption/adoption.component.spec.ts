@@ -10,10 +10,16 @@ import { AdoptionComponent } from './adoption.component';
 describe('AdoptionComponent', () => {
   describe('com configuração padrão (sem perfis verificados)', () => {
     beforeEach(async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-06T12:00:00-03:00'));
       await TestBed.configureTestingModule({
         imports: [AdoptionComponent],
         providers: [provideRouter([])],
       }).compileComponents();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
     it('deve exibir estado honesto sem perfis fictícios, sem filtros inativos e sem afirmar procedimentos ou promessas da instituição', () => {
@@ -25,7 +31,7 @@ describe('AdoptionComponent', () => {
 
       expect(text).toContain('Nenhum perfil individual publicado neste site');
       expect(text).toContain('orientações gerais de guarda responsável');
-      expect(text).toContain('Feira de Adoção — Cobasi Salvador Shopping');
+      expect(text).not.toContain('Feira de Adoção — Cobasi Salvador Shopping');
       expect(text).toContain('Feira de Adoção — Agromix Imbuí');
       expect(el.querySelector('#feiras')).not.toBeNull();
       expect(el.querySelectorAll('.animal-card').length).toBe(0);
@@ -125,7 +131,7 @@ describe('AdoptionComponent', () => {
       }).compileComponents();
     });
 
-    it('deve filtrar animais por espécie com feedback acessível', () => {
+    it('deve filtrar animais por espécie com feedback acessível e contagens apenas nos filtros', () => {
       const fixture = TestBed.createComponent(AdoptionComponent);
       fixture.detectChanges();
 
@@ -133,7 +139,13 @@ describe('AdoptionComponent', () => {
       const filterButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.filter-btn'));
 
       expect(el.querySelectorAll('.animal-card').length).toBe(2);
-      expect(filterButtons.map((b) => b.textContent?.trim())).toEqual(['Todos', 'Cão', 'Gato']);
+      expect(el.querySelector('.verified-banner')?.textContent).toContain('Seleção parcial');
+      expect(filterButtons.map((b) => b.textContent?.trim())).toEqual([
+        'Todos (2)',
+        'Cães (1)',
+        'Gatos (1)',
+      ]);
+      expect(el.querySelector('.catalog-status')?.textContent).not.toContain('2');
 
       filterButtons[1].click();
       fixture.detectChanges();
@@ -147,12 +159,65 @@ describe('AdoptionComponent', () => {
       expect(el.querySelectorAll('.animal-card').length).toBe(1);
       expect(el.textContent).toContain('Caju');
       expect(el.textContent).not.toContain('Sol');
+      expect(filterButtons[2].getAttribute('aria-pressed')).toBe('true');
     });
 
     it('deve omitir animais marcados como indisponíveis (available: false)', () => {
       const fixture = TestBed.createComponent(AdoptionComponent);
       const component = fixture.componentInstance;
-      expect(component.animals.every((a) => a.available !== false)).toBe(true);
+      expect(component.animals().every((a) => a.available !== false)).toBe(true);
+    });
+  });
+
+  describe('fallback sem foto e sem campos opcionais sem fonte', () => {
+    const configWithoutPhoto: InstitutionConfig = {
+      ...INSTITUTION_CONFIG,
+      events: [],
+      adoptionAnimals: [
+        {
+          id: 'ani-no-photo',
+          name: 'Margarida',
+          species: 'Cão',
+          sex: 'Fêmea',
+          ageStage: '5 meses',
+          size: null,
+          summary: null,
+          imageUrl: null,
+          imageAlt: '',
+          sourceVerified: true,
+          verification: {
+            sourceUrl: 'https://www.instagram.com/abpabahia/',
+            publishedAt: '2026-12-06',
+            checkedAt: '2026-12-06',
+            status: 'confirmed',
+            validatedBy: 'CMO',
+          },
+        },
+      ],
+    };
+
+    beforeEach(async () => {
+      await TestBed.configureTestingModule({
+        imports: [AdoptionComponent],
+        providers: [
+          provideRouter([]),
+          { provide: INSTITUTION_CONFIG_TOKEN, useValue: configWithoutPhoto },
+        ],
+      }).compileComponents();
+    });
+
+    it('deve renderizar fallback sem imagem, omitir Porte quando nulo e exibir estado vazio de feiras', () => {
+      const fixture = TestBed.createComponent(AdoptionComponent);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelectorAll('.animal-card img').length).toBe(0);
+      expect(el.querySelector('.animal-media-fallback')?.textContent).toContain(
+        'Foto aguardando autorização'
+      );
+      expect(el.textContent).not.toContain('Porte');
+      expect(el.textContent).toContain('Nenhuma feira confirmada no momento');
+      expect(el.querySelector('a[href="https://www.instagram.com/abpabahia/"]')).not.toBeNull();
     });
   });
 });
