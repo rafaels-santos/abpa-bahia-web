@@ -24,7 +24,7 @@ export interface AdoptionAnimal {
   imageAlt: string;
   sourceLabel?: string;
   nextReviewAt?: string;
-  sourceVerified: true;
+  sourceVerified: boolean;
   available?: boolean;
   verification: VerificationMetadata;
 }

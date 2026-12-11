@@ -6,6 +6,7 @@ import {
   INSTITUTION_CONFIG_TOKEN,
   InstitutionConfig,
 } from '../../data/institution.config';
+import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
 import { AnimalProfileComponent } from './animal-profile.component';
 
 const verifiedDog = {
@@ -29,7 +30,8 @@ const verifiedDog = {
 };
 
 describe('AnimalProfileComponent', () => {
-  async function configure(config: InstitutionConfig, id = 'cravo') {
+  async function configure(config: InstitutionConfig, id = 'cravo', demo = false) {
+    const queryParamMap = convertToParamMap(demo ? { demo: 'animais' } : {});
     await TestBed.configureTestingModule({
       imports: [AnimalProfileComponent],
       providers: [
@@ -38,13 +40,30 @@ describe('AnimalProfileComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { paramMap: convertToParamMap({ id }) },
+            snapshot: { paramMap: convertToParamMap({ id }), queryParamMap },
             paramMap: of(convertToParamMap({ id })),
+            queryParamMap: of(queryParamMap),
           },
         },
       ],
     }).compileComponents();
   }
+
+  it('mostra perfil de demonstração claramente fictício e não ativa contato externo', async () => {
+    const demoDog = ADOPTION_DEMO_ANIMALS[0];
+    await configure({ ...INSTITUTION_CONFIG, adoptionAnimals: [] }, demoDog.id, true);
+    const fixture = TestBed.createComponent(AnimalProfileComponent);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toBe('Bento (exemplo)');
+    expect(el.textContent).toContain('Dados fictícios para testar a tela');
+    expect(el.textContent).toContain('não representa uma oferta real de adoção');
+    expect(el.querySelector<HTMLButtonElement>('.direct-link')?.disabled).toBe(true);
+    expect(el.querySelector<HTMLAnchorElement>('.direct-link')).toBeNull();
+    expect(el.querySelector('.source-link')).toBeNull();
+    expect(el.querySelector('.copy-message')?.textContent).toContain('mensagem de exemplo');
+  });
 
   it('exibe os dados verificados, arte acolhedora sem foto, texto sugerido e link ao Direct', async () => {
     await configure({ ...INSTITUTION_CONFIG, adoptionAnimals: [verifiedDog] });
@@ -130,8 +149,12 @@ describe('AnimalProfileComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { paramMap: paramSubject.value },
+            snapshot: {
+              paramMap: paramSubject.value,
+              queryParamMap: convertToParamMap({}),
+            },
             paramMap: paramSubject.asObservable(),
+            queryParamMap: of(convertToParamMap({})),
           },
         },
       ],
@@ -195,8 +218,12 @@ describe('AnimalProfileComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { paramMap: paramSubject.value },
+            snapshot: {
+              paramMap: paramSubject.value,
+              queryParamMap: convertToParamMap({}),
+            },
             paramMap: paramSubject.asObservable(),
+            queryParamMap: of(convertToParamMap({})),
           },
         },
       ],

@@ -9,6 +9,7 @@ import {
   INSTITUTION_CONFIG_TOKEN,
   isSafePublicUrl,
 } from '../../data/institution.config';
+import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
 
 @Component({
   selector: 'app-animal-profile',
@@ -48,13 +49,22 @@ import {
           </div>
 
           <div class="profile-details">
+            @if (demoMode()) {
+              <a routerLink="/adocao" [queryParams]="{ demo: 'animais' }" class="demo-back-link">
+                ← Voltar aos exemplos
+              </a>
+            }
             <div class="profile-eyebrow">
-              {{ animalLabel(profile) }} · Perfil individual
+              {{ demoMode() ? 'Demonstração fictícia' : animalLabel(profile) + ' · Perfil individual' }}
             </div>
             <h1 id="animal-name">{{ profile.name }}</h1>
             <p class="availability" role="status">
-              Disponibilidade confirmada em {{ profile.verification.checkedAt }}. Ela pode mudar;
-              confirme com a ABPA antes de seguir.
+              @if (demoMode()) {
+                Dados fictícios para testar a tela. Este animal não representa uma oferta real de adoção.
+              } @else {
+                Disponibilidade confirmada em {{ profile.verification.checkedAt }}. Ela pode mudar;
+                confirme com a ABPA antes de seguir.
+              }
             </p>
 
             <dl class="facts">
@@ -85,7 +95,7 @@ import {
               </p>
             </section>
 
-            @if (isSafeUrl(profile.verification.sourceUrl)) {
+            @if (!demoMode() && isSafeUrl(profile.verification.sourceUrl)) {
               <p class="source-link">
                 <a [href]="profile.verification.sourceUrl" target="_blank" rel="noopener noreferrer">
                   {{ profile.sourceLabel ?? 'Consultar publicação oficial' }}
@@ -96,30 +106,44 @@ import {
             <section class="adoption-contact" aria-labelledby="adoption-contact-title">
               <h2 id="adoption-contact-title">Tem interesse em adotar?</h2>
               <p>
-                A mensagem abaixo é uma sugestão. Copie e cole no Direct para iniciar a conversa
-                com a ABPA.
+                @if (demoMode()) {
+                  Exemplo de mensagem gerado para testar o fluxo; nenhum contato será iniciado.
+                } @else {
+                  A mensagem abaixo é uma sugestão. Copie e cole no Direct para iniciar a conversa
+                  com a ABPA.
+                }
               </p>
               <blockquote>{{ adoptionMessage() }}</blockquote>
               <div class="contact-actions">
-                <a
-                  class="btn btn-accent direct-link"
-                  [href]="directUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-describedby="direct-note"
-                >
-                  Quero adotar {{ article(profile.sex) }} {{ profile.name }}
-                  <span aria-hidden="true">↗</span>
-                </a>
+                @if (demoMode()) {
+                  <button type="button" class="btn btn-accent direct-link" disabled>
+                    Quero adotar {{ article(profile.sex) }} {{ profile.name }}
+                  </button>
+                } @else {
+                  <a
+                    class="btn btn-accent direct-link"
+                    [href]="directUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-describedby="direct-note"
+                  >
+                    Quero adotar {{ article(profile.sex) }} {{ profile.name }}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                }
                 <button type="button" class="btn btn-outline copy-message" (click)="copyMessage()">
-                  Copiar mensagem
+                  {{ demoMode() ? 'Copiar mensagem de exemplo' : 'Copiar mensagem' }}
                 </button>
               </div>
               <p class="copy-status" aria-live="polite">{{ copyStatus() }}</p>
               <p id="direct-note" class="direct-note">
-                Abre o Direct do Instagram da ABPA em nova aba. O Instagram pode solicitar login. O
-                site não envia a mensagem automaticamente; talvez seja necessário colar o texto no
-                Direct.
+                @if (demoMode()) {
+                  Botão de contato desativado nesta demonstração para evitar mensagem sobre um animal fictício.
+                } @else {
+                  Abre o Direct do Instagram da ABPA em nova aba. O Instagram pode solicitar login. O
+                  site não envia a mensagem automaticamente; talvez seja necessário colar o texto no
+                  Direct.
+                }
               </p>
             </section>
           </div>
@@ -223,6 +247,13 @@ import {
         letter-spacing: 0.08em;
         text-transform: uppercase;
         font-size: 0.78rem;
+      }
+
+      .demo-back-link {
+        display: inline-block;
+        margin-bottom: 0.65rem;
+        color: var(--text-secondary);
+        text-underline-offset: 3px;
       }
 
       .profile-details h1 {
@@ -363,6 +394,10 @@ export class AnimalProfileComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly now = signal(new Date());
+  readonly demoMode = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('demo') === 'animais')),
+    { initialValue: this.route.snapshot.queryParamMap.get('demo') === 'animais' }
+  );
   private readonly animalId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id'))),
     { initialValue: this.route.snapshot.paramMap.get('id') }
@@ -374,7 +409,10 @@ export class AnimalProfileComponent {
     if (!id) {
       return null;
     }
-    return getAvailableAnimals(this.config, this.now()).find((item) => item.id === id) ?? null;
+    const animals = this.demoMode()
+      ? ADOPTION_DEMO_ANIMALS
+      : getAvailableAnimals(this.config, this.now());
+    return animals.find((item) => item.id === id) ?? null;
   });
   readonly adoptionMessage = computed(() => {
     const item = this.animal();
