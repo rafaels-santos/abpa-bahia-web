@@ -148,4 +148,77 @@ describe('AnimalProfileComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.copy-status')?.textContent?.trim()).toBe('');
   });
+
+  it('descarta resultado de cópia pendente (sucesso ou falha) iniciada antes de trocar :id', async () => {
+    const paramSubject = new BehaviorSubject(convertToParamMap({ id: 'cravo' }));
+    let resolveCopy!: () => void;
+    let rejectCopy!: (err: unknown) => void;
+    const writeTextSpy = vi
+      .fn<(text: string) => Promise<void>>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveCopy = resolve;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_, reject) => {
+            rejectCopy = reject;
+          })
+      );
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeTextSpy },
+      configurable: true,
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [AnimalProfileComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: INSTITUTION_CONFIG_TOKEN,
+          useValue: {
+            ...INSTITUTION_CONFIG,
+            adoptionAnimals: [
+              verifiedDog,
+              {
+                ...verifiedDog,
+                id: 'pitanga',
+                name: 'Pitanga',
+                species: 'Gato',
+                sex: 'Fêmea',
+              },
+            ],
+          },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: paramSubject.value },
+            paramMap: paramSubject.asObservable(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AnimalProfileComponent);
+    fixture.detectChanges();
+
+    const pendingSuccess = fixture.componentInstance.copyMessage();
+    paramSubject.next(convertToParamMap({ id: 'pitanga' }));
+    fixture.detectChanges();
+    resolveCopy();
+    await pendingSuccess;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.copy-status')?.textContent?.trim()).toBe('');
+
+    const pendingFailure = fixture.componentInstance.copyMessage();
+    paramSubject.next(convertToParamMap({ id: 'cravo' }));
+    fixture.detectChanges();
+    rejectCopy(new Error('clipboard blocked'));
+    await pendingFailure;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.copy-status')?.textContent?.trim()).toBe('');
+  });
 });

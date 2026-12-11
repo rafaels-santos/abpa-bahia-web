@@ -367,6 +367,7 @@ export class AnimalProfileComponent {
     this.route.paramMap.pipe(map((params) => params.get('id'))),
     { initialValue: this.route.snapshot.paramMap.get('id') }
   );
+  private copyRequestVersion = 0;
   readonly copyStatus = signal('');
   readonly animal = computed<AdoptionAnimal | null>(() => {
     const id = this.animalId();
@@ -388,6 +389,7 @@ export class AnimalProfileComponent {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.copyRequestVersion++;
       this.copyStatus.set('');
     });
     const timerId = setInterval(() => this.now.set(new Date()), 30_000);
@@ -422,6 +424,8 @@ export class AnimalProfileComponent {
   }
 
   async copyMessage(): Promise<void> {
+    const requestVersion = ++this.copyRequestVersion;
+    const startedAnimalId = this.animalId();
     const message = this.adoptionMessage();
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
       this.copyStatus.set('Selecione e copie a mensagem acima para colar no Direct.');
@@ -429,8 +433,14 @@ export class AnimalProfileComponent {
     }
     try {
       await navigator.clipboard.writeText(message);
+      if (requestVersion !== this.copyRequestVersion || startedAnimalId !== this.animalId()) {
+        return;
+      }
       this.copyStatus.set('Mensagem copiada. Abra o Direct e cole o texto para iniciar a conversa.');
     } catch {
+      if (requestVersion !== this.copyRequestVersion || startedAnimalId !== this.animalId()) {
+        return;
+      }
       this.copyStatus.set('Não foi possível copiar automaticamente. Selecione e copie a mensagem acima.');
     }
   }
