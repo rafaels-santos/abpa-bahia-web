@@ -34,6 +34,10 @@ import {
             visitas espontâneas. Para conhecê-los pessoalmente, acompanhe os encontros públicos
             divulgados pela ABPA.
           </div>
+          <div class="notice-actions">
+            <a routerLink="/sobre" class="text-link">Sobre a ABPA Bahia</a>
+            <a routerLink="/contato" class="text-link">Canais oficiais e contato</a>
+          </div>
         </div>
 
         @if (mosaicAnimals().length > 0) {
@@ -372,6 +376,7 @@ import {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: 50% 30%;
         display: block;
       }
 
@@ -502,6 +507,7 @@ import {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: 50% 30%;
         display: block;
       }
 

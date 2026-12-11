@@ -47,10 +47,17 @@ describe('AdoptionComponent', () => {
         expect(text).toContain(name);
       }
       expect(
-        Array.from(el.querySelectorAll<HTMLImageElement>('.animal-placeholder')).every(
-          (img) => img.getAttribute('src') === '/assets/adoption/dog-placeholder.png'
+        Array.from(el.querySelectorAll<HTMLImageElement>('.animal-media img')).map((img) =>
+          img.getAttribute('src')
         )
-      ).toBe(true);
+      ).toEqual([
+        '/assets/adoption/martha.jpg',
+        '/assets/adoption/xote.jpg',
+        '/assets/adoption/cravo.jpg',
+        '/assets/adoption/margarida.jpg',
+        '/assets/adoption/baiao.jpg',
+        '/assets/adoption/dandara.jpg',
+      ]);
       expect(
         el.querySelectorAll('a[href="https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/"]').length
       ).toBeGreaterThanOrEqual(7);

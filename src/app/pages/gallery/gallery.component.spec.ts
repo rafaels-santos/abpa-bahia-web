@@ -11,7 +11,13 @@ describe('GalleryComponent', () => {
   it('renderiza as quatro categorias com estados vazios honestos quando não há mídia ou eventos autorizados', async () => {
     await TestBed.configureTestingModule({
       imports: [GalleryComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: INSTITUTION_CONFIG_TOKEN,
+          useValue: { ...INSTITUTION_CONFIG, adoptionAnimals: [], events: [] },
+        },
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(GalleryComponent);
@@ -70,6 +76,7 @@ describe('GalleryComponent', () => {
   it('exibe somente mídia autorizada local, eventos ativos com local público distinto e animais disponíveis ligados à adoção', async () => {
     const futureConfig: InstitutionConfig = {
       ...INSTITUTION_CONFIG,
+      adoptionAnimals: [],
       events: [
         {
           id: 'evt-public',
