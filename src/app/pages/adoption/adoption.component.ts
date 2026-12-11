@@ -11,6 +11,7 @@ import {
   getAvailableAnimals,
   INSTITUTION_CONFIG_TOKEN,
   isSafePublicUrl,
+  scheduleExpirationRefresh,
 } from '../../data/institution.config';
 import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
 
@@ -603,8 +604,7 @@ export class AdoptionComponent {
   );
 
   constructor() {
-    const timerId = setInterval(() => this.now.set(new Date()), 30_000);
-    this.destroyRef.onDestroy(() => clearInterval(timerId));
+    scheduleExpirationRefresh(this.config, this.now, this.destroyRef);
   }
   readonly filterOptions = computed<
     ReadonlyArray<{ id: SpeciesFilter; label: string; count: number }>
