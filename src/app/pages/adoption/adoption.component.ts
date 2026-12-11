@@ -1,5 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusNoticeComponent } from '../../components/status-notice/status-notice.component';
 import {
@@ -10,6 +12,7 @@ import {
   INSTITUTION_CONFIG_TOKEN,
   isSafePublicUrl,
 } from '../../data/institution.config';
+import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
 
 type SpeciesFilter = 'Todos' | AnimalSpecies;
 
@@ -85,12 +88,22 @@ interface ChecklistItem {
           <h2 id="catalog-title">Animais para adoção</h2>
         </div>
 
-        @if (animals().length > 0) {
-          <div class="verified-banner" role="status">
-            <strong>Seleção parcial:</strong> os perfis exibidos representam parte dos animais
-            acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar, confirme pelos canais
-            oficiais antes de seguir.
+        @if (demoMode()) {
+          <div class="demo-banner" role="status">
+            <strong>Demonstração — dados fictícios.</strong> Bento e Nina são exemplos de interface;
+            não representam animais disponíveis na ABPA. Acesse esta prévia com
+            <code>?demo=animais</code> para testar os filtros e perfis.
           </div>
+        }
+
+        @if (animals().length > 0) {
+          @if (!demoMode()) {
+            <div class="verified-banner" role="status">
+              <strong>Seleção parcial:</strong> os perfis exibidos representam parte dos animais
+              acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar, confirme pelos canais
+              oficiais antes de seguir.
+            </div>
+          }
 
           <div class="filters" role="group" aria-label="Filtrar animais por espécie">
             @for (option of filterOptions(); track option.id) {
@@ -130,8 +143,8 @@ interface ChecklistItem {
                     </span>
                   </div>
                   <div class="animal-body">
-                    <span class="status-pill status-pill-ok">
-                      Disponível · {{ animal.verification.checkedAt }}
+                    <span class="status-pill" [class.status-pill-ok]="!demoMode()">
+                      @if (demoMode()) { Exemplo fictício } @else { Disponível · {{ animal.verification.checkedAt }} }
                     </span>
                     <h3>{{ animal.name }}</h3>
                     <p class="animal-meta">
@@ -144,10 +157,10 @@ interface ChecklistItem {
                       <p class="animal-summary">{{ animal.summary }}</p>
                     }
                     <div class="animal-actions">
-                      <a [routerLink]="['/adocao', animal.id]" class="btn btn-primary animal-action">
+                      <a [routerLink]="['/adocao', animal.id]" [queryParams]="demoMode() ? { demo: 'animais' } : null" class="btn btn-primary animal-action">
                         Conhecer {{ animal.name }}
                       </a>
-                      @if (isSafeUrl(animal.verification.sourceUrl)) {
+                      @if (!demoMode() && isSafeUrl(animal.verification.sourceUrl)) {
                         <a
                           [href]="animal.verification.sourceUrl"
                           target="_blank"
@@ -327,6 +340,15 @@ interface ChecklistItem {
         margin-bottom: 1.25rem;
         font-size: 0.95rem;
         color: var(--text-secondary);
+      }
+
+      .demo-banner {
+        background: #fff4cc;
+        border: 2px solid #8a5a00;
+        border-radius: var(--radius-sm);
+        color: #402800;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1.25rem;
       }
 
       .verified-banner strong {
@@ -564,11 +586,18 @@ interface ChecklistItem {
 })
 export class AdoptionComponent {
   private readonly config = inject(INSTITUTION_CONFIG_TOKEN);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly now = signal(new Date());
   readonly primarySocial = this.config.channels.socialLinks[0] ?? null;
+  readonly demoMode = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('demo') === 'animais')),
+    { initialValue: this.route.snapshot.queryParamMap.get('demo') === 'animais' }
+  );
 
-  readonly animals = computed(() => getAvailableAnimals(this.config, this.now()));
+  readonly animals = computed(() =>
+    this.demoMode() ? ADOPTION_DEMO_ANIMALS : getAvailableAnimals(this.config, this.now())
+  );
   readonly activeEvents = computed<readonly EventItem[]>(() =>
     getActiveEvents(this.config, this.now())
   );

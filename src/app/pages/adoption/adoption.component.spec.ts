@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import {
   INSTITUTION_CONFIG,
   INSTITUTION_CONFIG_TOKEN,
@@ -74,6 +75,33 @@ describe('AdoptionComponent', () => {
 
       expect(el.querySelector('.progress-count')?.textContent).toContain('0 de 5');
     });
+  });
+
+  it('mostra cão e gato fictícios apenas no modo de demonstração e mantém o aviso explícito', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdoptionComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({ demo: 'animais' }) },
+            queryParamMap: of(convertToParamMap({ demo: 'animais' })),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AdoptionComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelectorAll('.animal-card').length).toBe(2);
+    expect(el.textContent).toContain('Demonstração — dados fictícios');
+    expect(el.textContent).toContain('Exemplo fictício');
+    expect(el.textContent).not.toContain('Disponível ·');
+    expect(el.querySelectorAll('.filter-btn').length).toBe(3);
+    expect(el.querySelector<HTMLAnchorElement>('.animal-action')?.search).toContain('demo=animais');
   });
 
   describe('quando houver animais verificados no catálogo', () => {
