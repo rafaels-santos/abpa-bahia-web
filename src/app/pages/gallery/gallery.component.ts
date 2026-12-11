@@ -13,6 +13,7 @@ import {
   getConfirmedActions,
   INSTITUTION_CONFIG_TOKEN,
   isSafePublicUrl,
+  scheduleExpirationRefresh,
 } from '../../data/institution.config';
 
 @Component({
@@ -398,16 +399,15 @@ export class GalleryComponent {
   );
 
   constructor() {
-    const timerId = setInterval(() => this.now.set(new Date()), 30_000);
-    this.destroyRef.onDestroy(() => clearInterval(timerId));
+    scheduleExpirationRefresh(this.config, this.now, this.destroyRef);
   }
 
   get routineMedia(): readonly GalleryMediaItem[] {
-    return getAuthorizedGalleryMedia(this.config, 'shelter-routine');
+    return getAuthorizedGalleryMedia(this.config, 'shelter-routine', this.now());
   }
 
   get fairsMedia(): readonly GalleryMediaItem[] {
-    return getAuthorizedGalleryMedia(this.config, 'fairs-events');
+    return getAuthorizedGalleryMedia(this.config, 'fairs-events', this.now());
   }
 
   readonly animalsMedia = computed<readonly GalleryMediaItem[]>(() =>
