@@ -37,6 +37,36 @@ describe('GalleryComponent', () => {
     ]);
   });
 
+  it('deve remover a feira da Galeria já aberta no instante exato das 13h sem aguardar o ciclo de 30s', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-12T12:59:59.000-03:00'));
+      await TestBed.configureTestingModule({
+        imports: [GalleryComponent],
+        providers: [provideRouter([])],
+      }).compileComponents();
+
+      const fixture = TestBed.createComponent(GalleryComponent);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Feira de Adoção — Cobasi Salvador Shopping (somente cães)'
+      );
+
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Feira de Adoção — Cobasi Salvador Shopping'
+      );
+      expect(fixture.nativeElement.textContent).toContain(
+        'Nenhum evento ou registro de feira confirmado no momento'
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('exibe somente mídia autorizada local, eventos ativos com local público distinto e animais disponíveis ligados à adoção', async () => {
     const futureConfig: InstitutionConfig = {
       ...INSTITUTION_CONFIG,

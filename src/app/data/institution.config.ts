@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { DestroyRef, InjectionToken, WritableSignal } from '@angular/core';
 
 export type AnimalSpecies = 'Cão' | 'Gato';
 
@@ -208,6 +208,92 @@ export function isAnimalReviewExpired(animal: AdoptionAnimal, nowMs: number): bo
     return true;
   }
   return deadlineMs <= nowMs;
+}
+
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+function parseReviewDeadlineMs(reviewAt: string | undefined): number | null {
+  const trimmed = reviewAt?.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const isoValue = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? `${trimmed}T23:59:59-03:00`
+    : trimmed;
+  const parsed = Date.parse(isoValue);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+export function getNextExpirationMs(config: InstitutionConfig, nowMs: number): number | null {
+  let earliest: number | null = null;
+  const consider = (candidateMs: number | null) => {
+    if (candidateMs === null || candidateMs <= nowMs) {
+      return;
+    }
+    if (earliest === null || candidateMs < earliest) {
+      earliest = candidateMs;
+    }
+  };
+
+  for (const event of config.events) {
+    if (!isConfirmedVerification(event.verification)) {
+      continue;
+    }
+    const endRaw = event.endsAt ?? event.startsAt;
+    const endMs = Date.parse(endRaw);
+    if (!Number.isNaN(endMs)) {
+      consider(endMs);
+    }
+  }
+
+  for (const animal of config.adoptionAnimals) {
+    if (!animal.sourceVerified || animal.available === false || !isConfirmedVerification(animal.verification)) {
+      continue;
+    }
+    consider(parseReviewDeadlineMs(animal.nextReviewAt));
+  }
+
+  return earliest;
+}
+
+export function scheduleExpirationRefresh(
+  config: InstitutionConfig,
+  now: WritableSignal<Date>,
+  destroyRef: DestroyRef
+): void {
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  const scheduleNext = () => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    const currentMs = Date.now();
+    const nextMs = getNextExpirationMs(config, currentMs);
+    if (nextMs === null) {
+      return;
+    }
+    const delay = nextMs - currentMs;
+    if (delay > 0 && delay <= MAX_TIMEOUT_MS) {
+      timeoutId = setTimeout(() => {
+        now.set(new Date());
+        scheduleNext();
+      }, delay);
+    }
+  };
+
+  scheduleNext();
+  const intervalId = setInterval(() => {
+    now.set(new Date());
+    scheduleNext();
+  }, 30_000);
+
+  destroyRef.onDestroy(() => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+    }
+    clearInterval(intervalId);
+  });
 }
 
 export function getAvailableAnimals(

@@ -8,6 +8,7 @@ import {
   getActiveEvents,
   getAvailableAnimals,
   isSafePublicUrl,
+  scheduleExpirationRefresh,
 } from '../../data/institution.config';
 
 @Component({
@@ -615,8 +616,7 @@ export class HomeComponent {
   );
 
   constructor() {
-    const timerId = setInterval(() => this.now.set(new Date()), 30_000);
-    this.destroyRef.onDestroy(() => clearInterval(timerId));
+    scheduleExpirationRefresh(this.config, this.now, this.destroyRef);
   }
 
   isSafeUrl(url: string): boolean {

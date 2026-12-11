@@ -56,4 +56,27 @@ describe('HomeComponent', () => {
 
     expect(styles).not.toContain('margin-top: -80px');
   });
+
+  it('deve remover a feira da Home já aberta no instante exato das 13h sem aguardar o ciclo de 30s', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-12T12:59:59.000-03:00'));
+      const fixture = TestBed.createComponent(HomeComponent);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Feira de Adoção — Cobasi Salvador Shopping (somente cães)'
+      );
+
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Feira de Adoção — Cobasi Salvador Shopping'
+      );
+      expect(fixture.nativeElement.textContent).toContain('Nenhuma feira confirmada no momento');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
