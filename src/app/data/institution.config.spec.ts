@@ -31,7 +31,27 @@ describe('INSTITUTION_CONFIG', () => {
     expect(INSTITUTION_CONFIG.facts.length).toBe(2);
     expect(INSTITUTION_CONFIG.actions).toEqual([]);
     expect(INSTITUTION_CONFIG.events.length).toBe(2);
-    expect(INSTITUTION_CONFIG.adoptionAnimals).toEqual([]);
+    expect(INSTITUTION_CONFIG.events[1].id).toBe('evt-cobasi-2026-12-12');
+    expect(INSTITUTION_CONFIG.events[1].publicLocation).toBe('Cobasi — Salvador Shopping');
+    expect(INSTITUTION_CONFIG.adoptionAnimals.map((a) => a.name)).toEqual([
+      'Martha',
+      'Xote',
+      'Cravo',
+      'Margarida',
+      'Baião',
+      'Dandara',
+    ]);
+    expect(INSTITUTION_CONFIG.adoptionAnimals.every((a) => a.species === 'Cão')).toBe(true);
+    expect(INSTITUTION_CONFIG.adoptionAnimals.every((a) => a.imageUrl === null)).toBe(true);
+    expect(
+      getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-11T15:00:00-03:00')).length
+    ).toBe(6);
+    expect(
+      getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-12T13:00:00-03:00'))
+    ).toEqual([]);
+    expect(
+      getActiveEvents(INSTITUTION_CONFIG, new Date('2026-12-12T13:01:00-03:00'))
+    ).toEqual([]);
     expect(INSTITUTION_CONFIG.galleryMedia).toEqual([]);
   });
 
