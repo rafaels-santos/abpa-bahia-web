@@ -43,10 +43,6 @@ import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
                 <span>Espaço para vídeo</span>
               </div>
             </div>
-            <p class="media-note">
-              Fotos e vídeos serão exibidos quando estiverem disponíveis e autorizados para
-              publicação.
-            </p>
           </div>
 
           <div class="profile-details">
@@ -59,14 +55,11 @@ import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
               {{ demoMode() ? 'Demonstração fictícia' : animalLabel(profile) + ' · Perfil individual' }}
             </div>
             <h1 id="animal-name">{{ profile.name }}</h1>
-            <p class="availability" role="status">
-              @if (demoMode()) {
+            @if (demoMode()) {
+              <p class="availability" role="status">
                 Dados fictícios para testar a tela. Este animal não representa uma oferta real de adoção.
-              } @else {
-                Disponibilidade confirmada em {{ profile.verification.checkedAt }}. Ela pode mudar;
-                confirme com a ABPA antes de seguir.
-              }
-            </p>
+              </p>
+            }
 
             <dl class="facts">
               <div>
