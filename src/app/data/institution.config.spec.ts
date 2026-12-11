@@ -50,7 +50,10 @@ describe('INSTITUTION_CONFIG', () => {
       getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-12T13:00:00-03:00')).length
     ).toBe(6);
     expect(
-      getActiveEvents(INSTITUTION_CONFIG, new Date('2026-12-12T13:01:00-03:00'))
+      getActiveEvents(INSTITUTION_CONFIG, new Date('2026-12-12T12:59:59.999-03:00')).map((e) => e.id)
+    ).toEqual(['evt-cobasi-2026-12-12']);
+    expect(
+      getActiveEvents(INSTITUTION_CONFIG, new Date('2026-12-12T13:00:00.000-03:00'))
     ).toEqual([]);
     expect(INSTITUTION_CONFIG.galleryMedia).toEqual([]);
   });

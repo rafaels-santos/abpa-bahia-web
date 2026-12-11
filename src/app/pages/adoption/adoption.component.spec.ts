@@ -63,8 +63,16 @@ describe('AdoptionComponent', () => {
       expect(text).not.toContain('garantir o bem-estar');
     });
 
-    it('deve manter os 6 cães disponíveis após o término da feira às 13h de 12/12/2026 enquanto o evento expira', () => {
-      vi.setSystemTime(new Date('2026-12-12T13:01:00-03:00'));
+    it('deve manter os 6 cães disponíveis após o término da feira às 13h de 12/12/2026 enquanto o evento expira no limite exato', () => {
+      vi.setSystemTime(new Date('2026-12-12T12:59:59.999-03:00'));
+      const beforeFixture = TestBed.createComponent(AdoptionComponent);
+      beforeFixture.detectChanges();
+      expect(beforeFixture.nativeElement.textContent).toContain(
+        'Feira de Adoção — Cobasi Salvador Shopping (somente cães)'
+      );
+      beforeFixture.destroy();
+
+      vi.setSystemTime(new Date('2026-12-12T13:00:00.000-03:00'));
       const fixture = TestBed.createComponent(AdoptionComponent);
       fixture.detectChanges();
 

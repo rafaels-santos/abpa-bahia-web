@@ -191,7 +191,7 @@ export function getActiveEvents(
     if (Number.isNaN(endMs)) {
       return false;
     }
-    return endMs >= nowMs;
+    return endMs > nowMs;
   });
 }
 
