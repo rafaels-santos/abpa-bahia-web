@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import {
   AdoptionAnimal,
@@ -106,7 +106,7 @@ import {
                   [href]="directUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  [attr.aria-label]="'Abrir Direct do Instagram da ABPA em nova aba para falar sobre ' + profile.name"
+                  aria-describedby="direct-note"
                 >
                   Quero adotar {{ article(profile.sex) }} {{ profile.name }}
                   <span aria-hidden="true">↗</span>
@@ -116,9 +116,10 @@ import {
                 </button>
               </div>
               <p class="copy-status" aria-live="polite">{{ copyStatus() }}</p>
-              <p class="direct-note">
-                O Instagram pode solicitar login. O site não envia a mensagem automaticamente;
-                talvez seja necessário colar o texto no Direct.
+              <p id="direct-note" class="direct-note">
+                Abre o Direct do Instagram da ABPA em nova aba. O Instagram pode solicitar login. O
+                site não envia a mensagem automaticamente; talvez seja necessário colar o texto no
+                Direct.
               </p>
             </section>
           </div>
@@ -386,6 +387,9 @@ export class AnimalProfileComponent {
   readonly directUrl = 'https://ig.me/m/abpabahia';
 
   constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.copyStatus.set('');
+    });
     const timerId = setInterval(() => this.now.set(new Date()), 30_000);
     this.destroyRef.onDestroy(() => clearInterval(timerId));
   }

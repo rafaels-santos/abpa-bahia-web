@@ -1,5 +1,5 @@
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import {
   INSTITUTION_CONFIG,
@@ -64,6 +64,10 @@ describe('AnimalProfileComponent', () => {
     const directLink = el.querySelector<HTMLAnchorElement>('.direct-link');
     expect(directLink?.href).toBe('https://ig.me/m/abpabahia');
     expect(directLink?.target).toBe('_blank');
+    expect(directLink?.getAttribute('aria-label')).toBeNull();
+    expect(directLink?.textContent).toContain('Quero adotar o Cravo');
+    expect(directLink?.getAttribute('aria-describedby')).toBe('direct-note');
+    expect(el.querySelector('#direct-note')?.textContent).toContain('nova aba');
   });
 
   it('não exibe perfil nem CTA quando o animal não está na seleção disponível', async () => {
@@ -73,7 +77,7 @@ describe('AnimalProfileComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Este perfil não está disponível');
-    expect(el.querySelector('.adoption-direct-link')).toBeNull();
+    expect(el.querySelector('.direct-link')).toBeNull();
     expect(el.querySelector('a[href="/adocao"]')).not.toBeNull();
   });
 
@@ -99,5 +103,49 @@ describe('AnimalProfileComponent', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Olá! Gostaria de saber mais informações sobre a gata Pitanga. Tenho interesse em adotá-la.'
     );
+  });
+
+  it('limpa o feedback de cópia quando o parâmetro :id da rota muda', async () => {
+    const paramSubject = new BehaviorSubject(convertToParamMap({ id: 'cravo' }));
+    await TestBed.configureTestingModule({
+      imports: [AnimalProfileComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: INSTITUTION_CONFIG_TOKEN,
+          useValue: {
+            ...INSTITUTION_CONFIG,
+            adoptionAnimals: [
+              verifiedDog,
+              {
+                ...verifiedDog,
+                id: 'pitanga',
+                name: 'Pitanga',
+                species: 'Gato',
+                sex: 'Fêmea',
+              },
+            ],
+          },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: paramSubject.value },
+            paramMap: paramSubject.asObservable(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AnimalProfileComponent);
+    fixture.detectChanges();
+
+    await fixture.componentInstance.copyMessage();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.copy-status')?.textContent?.trim()).not.toBe('');
+
+    paramSubject.next(convertToParamMap({ id: 'pitanga' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.copy-status')?.textContent?.trim()).toBe('');
   });
 });
