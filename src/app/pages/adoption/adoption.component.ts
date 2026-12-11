@@ -118,9 +118,12 @@ interface ChecklistItem {
                     @if (animal.imageUrl) {
                       <img [src]="animal.imageUrl" [alt]="animal.imageAlt" loading="lazy" />
                     } @else {
-                      <div class="animal-media-fallback">
-                        <span>Foto aguardando autorização</span>
-                      </div>
+                      <img
+                        class="animal-placeholder"
+                        [src]="placeholderUrl(animal.species)"
+                        [alt]="placeholderAlt(animal.species)"
+                        loading="lazy"
+                      />
                     }
                     <span class="species-badge" [class.cat]="animal.species === 'Gato'">
                       {{ animal.species }}
@@ -141,8 +144,8 @@ interface ChecklistItem {
                       <p class="animal-summary">{{ animal.summary }}</p>
                     }
                     <div class="animal-actions">
-                      <a routerLink="/contato" class="btn btn-primary animal-action">
-                        Consultar contato sobre {{ animal.name }}
+                      <a [routerLink]="['/adocao', animal.id]" class="btn btn-primary animal-action">
+                        Conhecer {{ animal.name }}
                       </a>
                       @if (isSafeUrl(animal.verification.sourceUrl)) {
                         <a
@@ -403,6 +406,11 @@ interface ChecklistItem {
         height: 100%;
         object-fit: cover;
         display: block;
+      }
+
+      .animal-media img.animal-placeholder {
+        object-fit: contain;
+        padding: 0.35rem;
       }
 
       .species-badge {
@@ -676,5 +684,17 @@ export class AdoptionComponent {
 
   isSafeUrl(url: string): boolean {
     return isSafePublicUrl(url);
+  }
+
+  placeholderUrl(species: AnimalSpecies): string {
+    return species === 'Gato'
+      ? '/assets/adoption/cat-placeholder.png'
+      : '/assets/adoption/dog-placeholder.png';
+  }
+
+  placeholderAlt(species: AnimalSpecies): string {
+    return species === 'Gato'
+      ? 'Ilustração acolhedora de gato usada como imagem provisória'
+      : 'Ilustração acolhedora de cão usada como imagem provisória';
   }
 }
