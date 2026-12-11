@@ -139,6 +139,9 @@ describe('AdoptionComponent', () => {
       const filterButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.filter-btn'));
 
       expect(el.querySelectorAll('.animal-card').length).toBe(2);
+      expect(el.querySelector<HTMLAnchorElement>('.animal-action')?.getAttribute('href')).toBe(
+        '/adocao/cao-1'
+      );
       expect(el.querySelector('.verified-banner')?.textContent).toContain('Seleção parcial');
       expect(filterButtons.map((b) => b.textContent?.trim())).toEqual([
         'Todos (2)',
@@ -211,10 +214,9 @@ describe('AdoptionComponent', () => {
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelectorAll('.animal-card img').length).toBe(0);
-      expect(el.querySelector('.animal-media-fallback')?.textContent).toContain(
-        'Foto aguardando autorização'
-      );
+      const placeholder = el.querySelector<HTMLImageElement>('.animal-card img.animal-placeholder');
+      expect(placeholder?.getAttribute('src')).toBe('/assets/adoption/dog-placeholder.png');
+      expect(placeholder?.alt).toContain('Ilustração acolhedora de cão');
       expect(el.textContent).not.toContain('Porte');
       expect(el.textContent).toContain('Nenhuma feira confirmada no momento');
       expect(el.querySelector('a[href="https://www.instagram.com/abpabahia/"]')).not.toBeNull();

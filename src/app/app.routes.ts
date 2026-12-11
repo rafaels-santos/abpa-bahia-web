@@ -13,9 +13,18 @@ export const routes: Routes = [
   },
   {
     path: 'adocao',
+    pathMatch: 'full',
     title: 'Adoção Responsável — ABPA Bahia',
     loadComponent: () =>
       import('./pages/adoption/adoption.component').then((m) => m.AdoptionComponent),
+  },
+  {
+    path: 'adocao/:id',
+    title: 'Perfil para Adoção — ABPA Bahia',
+    loadComponent: () =>
+      import('./pages/animal-profile/animal-profile.component').then(
+        (m) => m.AnimalProfileComponent
+      ),
   },
   {
     path: 'galeria',
