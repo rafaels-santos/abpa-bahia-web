@@ -22,6 +22,7 @@ import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
             <figure class="profile-photo">
               @if (profile.imageUrl) {
                 <img [src]="profile.imageUrl" [alt]="profile.imageAlt" />
+                <figcaption>Foto oficial divulgada pela ABPA Bahia no Instagram</figcaption>
               } @else {
                 <img
                   class="animal-placeholder"
@@ -191,6 +192,7 @@ import { ADOPTION_DEMO_ANIMALS } from '../../data/adoption-demo.data';
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: 50% 30%;
       }
 
       .profile-photo img.animal-placeholder {

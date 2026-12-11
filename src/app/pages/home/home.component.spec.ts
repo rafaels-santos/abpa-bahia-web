@@ -24,14 +24,16 @@ describe('HomeComponent', () => {
     expect(el.querySelector('a[href="/contato"]')).not.toBeNull();
   });
 
-  it('não deve exibir perfis fictícios ou números não verificados e deve exibir Apoia.se e PIX oficial canônico', () => {
+  it('não deve exibir perfis fictícios ou números não verificados e deve exibir fotos locais autorizadas, Apoia.se e PIX oficial canônico', () => {
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
     const text = el.textContent ?? '';
+    const imgs = Array.from(el.querySelectorAll('img'));
 
-    expect(el.querySelectorAll('img').length).toBe(0);
+    expect(imgs.length).toBeGreaterThan(0);
+    expect(imgs.every((img) => img.getAttribute('src')?.startsWith('/assets/adoption/'))).toBe(true);
     expect(text).not.toContain('Caramelo');
     expect(text).not.toContain('Mia');
     expect(text).not.toContain('Thor');

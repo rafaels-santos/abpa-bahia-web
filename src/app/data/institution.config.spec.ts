@@ -42,7 +42,19 @@ describe('INSTITUTION_CONFIG', () => {
       'Dandara',
     ]);
     expect(INSTITUTION_CONFIG.adoptionAnimals.every((a) => a.species === 'Cão')).toBe(true);
-    expect(INSTITUTION_CONFIG.adoptionAnimals.every((a) => a.imageUrl === null)).toBe(true);
+    expect(INSTITUTION_CONFIG.adoptionAnimals.map((a) => a.imageUrl)).toEqual([
+      '/assets/adoption/martha.jpg',
+      '/assets/adoption/xote.jpg',
+      '/assets/adoption/cravo.jpg',
+      '/assets/adoption/margarida.jpg',
+      '/assets/adoption/baiao.jpg',
+      '/assets/adoption/dandara.jpg',
+    ]);
+    expect(
+      INSTITUTION_CONFIG.adoptionAnimals.every(
+        (a) => a.imageAlt.includes(a.name) && /cão|cadela/i.test(a.imageAlt)
+      )
+    ).toBe(true);
     expect(
       getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-11T15:00:00-03:00')).length
     ).toBe(6);
