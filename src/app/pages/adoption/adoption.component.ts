@@ -99,9 +99,9 @@ interface ChecklistItem {
         @if (animals().length > 0) {
           @if (!demoMode()) {
             <div class="verified-banner" role="status">
-              <strong>Seleção parcial e datada para a feira de 12/12/2026 (até 13h):</strong> os
-              perfis exibidos representam parte dos animais acompanhados pela ABPA Bahia. Como a
-              disponibilidade pode mudar, confirme pelos canais oficiais antes de seguir.
+              <strong>Seleção parcial:</strong> os perfis exibidos representam parte dos animais
+              acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar até a atualização pela
+              equipe, confirme pelos canais oficiais antes de seguir.
             </div>
           }
 

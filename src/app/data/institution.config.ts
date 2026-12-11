@@ -388,8 +388,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary: null,
       imageUrl: null,
       imageAlt: '',
-      sourceLabel: 'Ver publicação oficial da feira de 12/12',
-      nextReviewAt: '2026-12-12T13:00:00-03:00',
+      sourceLabel: 'Ver publicação oficial no Instagram',
       sourceVerified: true,
       available: true,
       verification: {
@@ -410,8 +409,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary: null,
       imageUrl: null,
       imageAlt: '',
-      sourceLabel: 'Ver publicação oficial da feira de 12/12',
-      nextReviewAt: '2026-12-12T13:00:00-03:00',
+      sourceLabel: 'Ver publicação oficial no Instagram',
       sourceVerified: true,
       available: true,
       verification: {
@@ -432,8 +430,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary: null,
       imageUrl: null,
       imageAlt: '',
-      sourceLabel: 'Ver publicação oficial da feira de 12/12',
-      nextReviewAt: '2026-12-12T13:00:00-03:00',
+      sourceLabel: 'Ver publicação oficial no Instagram',
       sourceVerified: true,
       available: true,
       verification: {
@@ -454,8 +451,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary: null,
       imageUrl: null,
       imageAlt: '',
-      sourceLabel: 'Ver publicação oficial da feira de 12/12',
-      nextReviewAt: '2026-12-12T13:00:00-03:00',
+      sourceLabel: 'Ver publicação oficial no Instagram',
       sourceVerified: true,
       available: true,
       verification: {
@@ -476,8 +472,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary: null,
       imageUrl: null,
       imageAlt: '',
-      sourceLabel: 'Ver publicação oficial da feira de 12/12',
-      nextReviewAt: '2026-12-12T13:00:00-03:00',
+      sourceLabel: 'Ver publicação oficial no Instagram',
       sourceVerified: true,
       available: true,
       verification: {
@@ -498,8 +493,7 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       summary: null,
       imageUrl: null,
       imageAlt: '',
-      sourceLabel: 'Ver publicação oficial da feira de 12/12',
-      nextReviewAt: '2026-12-12T13:00:00-03:00',
+      sourceLabel: 'Ver publicação oficial no Instagram',
       sourceVerified: true,
       available: true,
       verification: {

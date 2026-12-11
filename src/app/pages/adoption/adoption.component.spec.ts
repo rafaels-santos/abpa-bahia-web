@@ -32,7 +32,8 @@ describe('AdoptionComponent', () => {
       const filterButtons = Array.from(el.querySelectorAll<HTMLButtonElement>('.filter-btn'));
 
       expect(text).toContain('orientações gerais de guarda responsável');
-      expect(text).toContain('Seleção parcial e datada para a feira de 12/12/2026');
+      expect(text).toContain('Seleção parcial:');
+      expect(text).not.toContain('datada para a feira');
       expect(text).toContain('Feira de Adoção — Cobasi Salvador Shopping (somente cães)');
       expect(text).not.toContain('Agromix Imbuí');
       expect(el.querySelector('#feiras')).not.toBeNull();
@@ -62,15 +63,16 @@ describe('AdoptionComponent', () => {
       expect(text).not.toContain('garantir o bem-estar');
     });
 
-    it('deve expirar e ocultar os 6 cães e a feira às 13h de 12/12/2026 (horário da Bahia)', () => {
-      vi.setSystemTime(new Date('2026-12-12T13:00:00-03:00'));
+    it('deve manter os 6 cães disponíveis após o término da feira às 13h de 12/12/2026 enquanto o evento expira', () => {
+      vi.setSystemTime(new Date('2026-12-12T13:01:00-03:00'));
       const fixture = TestBed.createComponent(AdoptionComponent);
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      expect(el.textContent).toContain('Nenhum perfil individual publicado neste site');
-      expect(el.querySelectorAll('.animal-card').length).toBe(0);
-      expect(el.querySelectorAll('.filter-btn').length).toBe(0);
+      expect(el.querySelectorAll('.animal-card').length).toBe(6);
+      expect(el.querySelectorAll('.filter-btn').length).toBe(3);
+      expect(el.textContent).not.toContain('Feira de Adoção — Cobasi Salvador Shopping');
+      expect(el.textContent).toContain('Nenhuma feira confirmada no momento');
     });
 
     it('deve atualizar o checklist local de preparo para adoção e permitir limpar marcações', () => {

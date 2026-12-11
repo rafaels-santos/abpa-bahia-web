@@ -47,8 +47,8 @@ describe('INSTITUTION_CONFIG', () => {
       getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-11T15:00:00-03:00')).length
     ).toBe(6);
     expect(
-      getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-12T13:00:00-03:00'))
-    ).toEqual([]);
+      getAvailableAnimals(INSTITUTION_CONFIG, new Date('2026-12-12T13:00:00-03:00')).length
+    ).toBe(6);
     expect(
       getActiveEvents(INSTITUTION_CONFIG, new Date('2026-12-12T13:01:00-03:00'))
     ).toEqual([]);
