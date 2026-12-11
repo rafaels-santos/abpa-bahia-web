@@ -144,9 +144,9 @@ interface ChecklistItem {
                     </span>
                   </div>
                   <div class="animal-body">
-                    <span class="status-pill" [class.status-pill-ok]="!demoMode()">
-                      @if (demoMode()) { Exemplo fictício } @else { Disponível · {{ animal.verification.checkedAt }} }
-                    </span>
+                    @if (demoMode()) {
+                      <span class="status-pill">Exemplo fictício</span>
+                    }
                     <h3>{{ animal.name }}</h3>
                     <p class="animal-meta">
                       {{ animal.sex }} • {{ animal.ageStage }}

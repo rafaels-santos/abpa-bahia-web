@@ -61,6 +61,7 @@ describe('AdoptionComponent', () => {
       expect(
         el.querySelectorAll('a[href="https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/"]').length
       ).toBeGreaterThanOrEqual(7);
+      expect(text).not.toContain('Disponível ·');
       expect(text).not.toContain('Porte');
       expect(text).not.toContain('Caramelo');
       expect(text).not.toContain('Mia');

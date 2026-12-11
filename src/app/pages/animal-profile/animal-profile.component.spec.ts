@@ -85,6 +85,9 @@ describe('AnimalProfileComponent', () => {
     expect(directLink?.target).toBe('_blank');
     expect(directLink?.getAttribute('aria-label')).toBeNull();
     expect(directLink?.textContent).toContain('Quero adotar o Cravo');
+    expect(el.textContent).not.toContain('Disponibilidade confirmada em');
+    expect(el.textContent).not.toContain('Fotos e vídeos serão exibidos');
+    expect(el.textContent).not.toContain('Disponível ·');
     expect(directLink?.getAttribute('aria-describedby')).toBe('direct-note');
     expect(el.querySelector('#direct-note')?.textContent).toContain('nova aba');
   });
