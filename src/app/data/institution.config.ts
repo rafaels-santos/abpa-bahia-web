@@ -191,7 +191,7 @@ export function getActiveEvents(
     if (Number.isNaN(endMs)) {
       return false;
     }
-    return endMs >= nowMs;
+    return endMs > nowMs;
   });
 }
 
@@ -207,7 +207,7 @@ export function isAnimalReviewExpired(animal: AdoptionAnimal, nowMs: number): bo
   if (Number.isNaN(deadlineMs)) {
     return true;
   }
-  return deadlineMs < nowMs;
+  return deadlineMs <= nowMs;
 }
 
 export function getAvailableAnimals(
@@ -359,25 +359,152 @@ export const INSTITUTION_CONFIG: InstitutionConfig = {
       },
     },
     {
-      id: 'evt-agromix-2026-12-12',
-      title: 'Feira de Adoção — Agromix Imbuí',
+      id: 'evt-cobasi-2026-12-12',
+      title: 'Feira de Adoção — Cobasi Salvador Shopping (somente cães)',
       dateLabel: '12/12/2026 (Sábado), 10h às 13h',
       startsAt: '2026-12-12T10:00:00-03:00',
       endsAt: '2026-12-12T13:00:00-03:00',
-      publicLocation: 'Agromix — Unidade Imbuí',
+      publicLocation: 'Cobasi — Salvador Shopping',
       distinctFromShelter: true,
       summary:
-        'Feira presencial de adoção em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
+        'Feira presencial de adoção exclusiva para cães em local público parceiro, divulgada no Instagram oficial da ABPA Bahia.',
       verification: {
-        sourceUrl: 'https://www.instagram.com/p/DgBJVb5BqZ-/',
-        publishedAt: '2026-11-21',
-        checkedAt: '2026-11-30',
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
         status: 'confirmed',
-        validatedBy: 'CMO',
+        validatedBy: 'BOSS',
       },
     },
   ],
-  adoptionAnimals: [],
+  adoptionAnimals: [
+    {
+      id: 'martha',
+      name: 'Martha',
+      species: 'Cão',
+      sex: 'Fêmea',
+      ageStage: '7 meses',
+      size: null,
+      summary: null,
+      imageUrl: null,
+      imageAlt: '',
+      sourceLabel: 'Ver publicação oficial no Instagram',
+      sourceVerified: true,
+      available: true,
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
+        status: 'confirmed',
+        validatedBy: 'BOSS',
+      },
+    },
+    {
+      id: 'xote',
+      name: 'Xote',
+      species: 'Cão',
+      sex: 'Macho',
+      ageStage: '7 meses',
+      size: null,
+      summary: null,
+      imageUrl: null,
+      imageAlt: '',
+      sourceLabel: 'Ver publicação oficial no Instagram',
+      sourceVerified: true,
+      available: true,
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
+        status: 'confirmed',
+        validatedBy: 'BOSS',
+      },
+    },
+    {
+      id: 'cravo',
+      name: 'Cravo',
+      species: 'Cão',
+      sex: 'Macho',
+      ageStage: '5 meses',
+      size: null,
+      summary: null,
+      imageUrl: null,
+      imageAlt: '',
+      sourceLabel: 'Ver publicação oficial no Instagram',
+      sourceVerified: true,
+      available: true,
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
+        status: 'confirmed',
+        validatedBy: 'BOSS',
+      },
+    },
+    {
+      id: 'margarida',
+      name: 'Margarida',
+      species: 'Cão',
+      sex: 'Fêmea',
+      ageStage: '5 meses',
+      size: null,
+      summary: null,
+      imageUrl: null,
+      imageAlt: '',
+      sourceLabel: 'Ver publicação oficial no Instagram',
+      sourceVerified: true,
+      available: true,
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
+        status: 'confirmed',
+        validatedBy: 'BOSS',
+      },
+    },
+    {
+      id: 'baiao',
+      name: 'Baião',
+      species: 'Cão',
+      sex: 'Macho',
+      ageStage: '7 meses',
+      size: null,
+      summary: null,
+      imageUrl: null,
+      imageAlt: '',
+      sourceLabel: 'Ver publicação oficial no Instagram',
+      sourceVerified: true,
+      available: true,
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
+        status: 'confirmed',
+        validatedBy: 'BOSS',
+      },
+    },
+    {
+      id: 'dandara',
+      name: 'Dandara',
+      species: 'Cão',
+      sex: 'Fêmea',
+      ageStage: '7 meses',
+      size: null,
+      summary: null,
+      imageUrl: null,
+      imageAlt: '',
+      sourceLabel: 'Ver publicação oficial no Instagram',
+      sourceVerified: true,
+      available: true,
+      verification: {
+        sourceUrl: 'https://www.instagram.com/abpabahia/p/DgyE5qNBoGZ/',
+        publishedAt: '2026-12-10',
+        checkedAt: '2026-12-11',
+        status: 'confirmed',
+        validatedBy: 'BOSS',
+      },
+    },
+  ],
   galleryMedia: [],
   analytics: {
     enabled: false,

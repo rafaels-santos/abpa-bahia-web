@@ -60,7 +60,7 @@ describe('AnimalProfileComponent', () => {
     expect(el.textContent).toContain('Dados fictícios para testar a tela');
     expect(el.textContent).toContain('não representa uma oferta real de adoção');
     expect(el.querySelector<HTMLButtonElement>('.direct-link')?.disabled).toBe(true);
-    expect(el.querySelector<HTMLAnchorElement>('.direct-link')).toBeNull();
+    expect(el.querySelector('a.direct-link')).toBeNull();
     expect(el.querySelector('.source-link')).toBeNull();
     expect(el.querySelector('.copy-message')?.textContent).toContain('mensagem de exemplo');
   });

@@ -100,8 +100,8 @@ interface ChecklistItem {
           @if (!demoMode()) {
             <div class="verified-banner" role="status">
               <strong>Seleção parcial:</strong> os perfis exibidos representam parte dos animais
-              acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar, confirme pelos canais
-              oficiais antes de seguir.
+              acompanhados pela ABPA Bahia. Como a disponibilidade pode mudar até a atualização pela
+              equipe, confirme pelos canais oficiais antes de seguir.
             </div>
           }
 
